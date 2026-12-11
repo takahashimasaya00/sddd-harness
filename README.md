@@ -1,4 +1,4 @@
-# Skill-Doc Driven Development Harness 🛠️
+# 🛠️ Skill-Doc Driven Development Harness
 
 **Skill-Doc Driven Development Harness（SDDD Harness）** は、ドキュメント（仕様書・設計判断・デザイン方針）と Skills（実行可能な開発手順書）を共通言語として、人間とAIエージェントが認識を揃えながら開発を進めるためのフレームワークである。
 
@@ -6,12 +6,12 @@ AIにいきなりコードを書かせると、「背景や全体設計を知ら
 
 ![SDDD Concept](./docs/images/sddd_concept.jpg)
 
-### SDDDを支える2つの柱 🏛️
+### 🏛️ SDDDを支える2つの柱
 
 - **Documents（ドキュメント）**: プロジェクトにおける「Single Source of Truth（単一の真実の情報源）」。システムの構成、データモデル、機能仕様、アーキテクチャの決定理由、デザイン思想などを体系的に記録する。AIと人間が常に同じコンテキストを共有できるため、前提のズレや手戻りを防げる。
 - **Skills（スキル）**: 開発プロセスの「Executable Runbook（実行可能な手順書）」。要件の深掘りから設計、実装、ドキュメントの逆同期、コミットメッセージ作成まで、各工程でAIが守るべき調査手順や出力品質を規定し、誰が使っても安定したアウトプットを引き出す。
 
-## Skills概要 📖
+## 📖 Skills概要
 
 開発のライフサイクルに合わせて、以下のスキル群を用意している。要件やタスクをリポジトリ内の Markdown で管理する**ローカル完結版**と、**Azure DevOps（ADO）連携版**の2系統があり、チームの運用に合わせて選択できる。
 
@@ -32,48 +32,48 @@ flowchart LR
     Main -.->|"変更差分"| Commit["sddd-commit<br/>コミット案作成"]
 ```
 
-### sddd-init-docs 🏗️
+### 🏗️ sddd-init-docs
 
 既存のプロジェクトに対してSDDDを新しく導入するときに、**最初の一歩として実行する初期ドキュメント生成スキル**。
 コードベースを段階的に解析したうえで、ユーザーへの1ラウンドの確認（Grilling）を通じてビジネス目的やターゲット像をすり合わせ、`docs/spec/`（システム構成・データモデル・機能仕様）と初期の `docs/adr/0001-technology-stack.md` を一括構築する。
 
-### sddd-design-concept 🎨
+### 🎨 sddd-design-concept
 
 Webアプリケーションの**デザイン哲学、UI/UXの体験ゴール、トーン＆マナー、カラーやタイポグラフィなどのデザイントークン**を定義・整備するスキル。
 既存のデザイン資料や技術スタックを調べたうえで、対話（Grilling）を通じて世界観や設計意図を言語化し、`docs/design/concept.md` および `docs/design/tokens.md` として出力する。実装担当（人間・AI）が「なぜこの見た目・余白・色なのか」を理解した上でUIを作れるようにするための土台となる。
 
-### sddd-refinement / sddd-refinement-ado 🎯
+### 🎯 sddd-refinement / sddd-refinement-ado
 
 アイデア段階の要望や起票されたばかりのアイテム（Feature, PBI / User Story, Bug）について、**開発に着手できる状態（Definition of Ready）まで要件と受入基準を磨き上げるスキル**。
 実装詳細（クラス名やDBカラムなど）には踏み込まず、「誰のどんな課題を解決するのか（Why）」「正常系・異常系でどう振る舞うべきか（What）」を対話で深掘りする。合意した内容は、背景や利用シナリオが第三者にも分かる文章として出力する。
 - **`sddd-refinement`**: リポジトリ内の `docs/backlog/` に構造化 Markdown として書き出す（ローカル完結版）。
 - **`sddd-refinement-ado`**: Azure DevOps のワークアイテム（`Description` / `AcceptanceCriteria` や分割した子PBI）へ反映する（ADO連携版）。
 
-### sddd-spec / sddd-spec-ado 📐
+### 📐 sddd-spec / sddd-spec-ado
 
 Refinement が完了した PBI や Bug をもとに、**アーキテクチャ・データモデル・API・UIステートの設計を固め、段階的な実装ステップ（Task）に分解するスキル**。
 既存の `docs/spec/` や `docs/design/`、`docs/adr/` を踏まえたうえで技術的な判断事項を対話で詰め、全体の設計見取り図（技術設計サマリー）を親アイテムに追記し、実装可能な粒度の子 Task を作成する。トレードオフを伴う重要な技術選定があった場合は `docs/adr/` に ADR を起票する（確定仕様である `docs/spec/` 自体は実装完了まで書き換えない）。
 - **`sddd-spec`**: 親ファイル（`pbi.md` / `bug.md`）への設計サマリー追記と、同フォルダへの `task-XX-*.md` 書き出しを行う（ローカル完結版）。
 - **`sddd-spec-ado`**: Azure DevOps の親ワークアイテム更新と、子 Task ワークアイテムの一括起票を行う（ADO連携版）。
 
-### sddd-implement / sddd-implement-ado 💻
+### 💻 sddd-implement / sddd-implement-ado
 
 作成された子 Task と親アイテム（要件・受入基準・技術設計サマリー）をもとに、**「実装計画の立案 → ユーザーの承認（LGTM） → 実装 → レビュー・自己修正 → 仕様書のJIT同期 → テスト検証・完了更新」**という安全なサイクルで実装を進めるスキル。
 コードを書く前に必ず人間が理解しやすい日本語で実装計画を提示して承認を得るため、意図しない変更を防げる。実装とテストが完了した直後に、変更内容を `docs/spec/` へ自動で反映（JIT同期）する。
 - **`sddd-implement`**: `docs/backlog/` の Task ファイルに基づき実装し、完了時にフロントマターの `status` を `done` へ更新する（ローカル完結版）。
 - **`sddd-implement-ado`**: Azure DevOps の Task に基づき実装し、完了時に ADO の State を `Done` へ更新する（ADO連携版）。
 
-### sddd-sync 🔄
+### 🔄 sddd-sync
 
 プロトタイピングやホットフィックス、ワンショットの実装などによって**コード側を先行して変更したあとに、仕様書（`docs/spec/`）や ADR（`docs/adr/`）へ実態を逆同期（リバース反映）するスキル**。
 Git の差分や変更されたコードを読み取り、新しく増えたデータモデル・API・画面仕様を既存のドキュメント構成に馴染む自然な文章で追記・マージする。重大な技術選定が含まれる場合は ADR の起票も提案するため、ドキュメントが古くなる（ドリフトする）のを防げる。
 
-### sddd-commit 📝
+### 📝 sddd-commit
 
 `git-commit` スキルをベースに、**現在の変更差分とリポジトリの `commitlint` ルールから日本語の Conventional Commit メッセージ案を生成する提案専用スキル**。
 `sddd-*` 運用の安全ガードレールに従い、`git add` や `git commit` などの書き込み操作は一切行わない。`commitlint` の「1行あたり100文字以内」の制約を守りつつ、変更の背景（Why）・主な内容（What）・影響範囲（Impact）が履歴から読み取れるように、`body` をしっかり記述したメッセージ案を提示する。
 
-## フォルダ構成 📁
+## 📁 フォルダ構成
 
 Skills によってプロジェクト内に生成・管理されるドキュメントの標準的なディレクトリ構成例。各ディレクトリが担う役割は以下の通り。
 
@@ -96,7 +96,7 @@ docs/
         └── task-02-ui.md      # 実装ステップ2（画面・UI層など）
 ```
 
-### モノレポ / ポリレポ両対応 🧩
+### 🧩 モノレポ / ポリレポ両対応
 
 各スキルは、ワークスペース内の `.git` 配置およびマルチルート構成から**単一リポジトリ（モノレポ含む）かポリレポかを自動判定**する。
 
@@ -110,17 +110,17 @@ my-project.code-workspace
 └── backend-repo/
 ```
 
-## 依存Skills・MCP 🔌
+## 🔌 依存Skills・MCP
 - [grill-with-docs](https://github.com/mattpocock/skills/blob/main/docs/engineering/grill-with-docs.md)
 - [grilling](https://github.com/mattpocock/skills/blob/main/docs/productivity/grilling.md)
 - [git-commit](https://github.com/github/awesome-copilot/blob/main/skills/git-commit/SKILL.md)
 - [Azure DevOps MCP](https://github.com/microsoft/azure-devops-mcp)
 
-## モデル最適配分戦略 🚀
+## 🚀 モデル最適配分戦略
 
 スキル＆ドキュメント駆動開発（SDDD）において **「思考・設計（Plan）は上級モデル、実行（Run）は下級モデル」** の原則を適用し、トークン消費を劇的に抑えつつ開発精度を最大化するためのモデル使い分け戦略をまとめる。
 
-### 1. モデル配分ワークフロー 🗺️
+### 🗺️ 1. モデル配分ワークフロー
 
 上級モデル（High-tier: 推論・抽象化・対話）と下級モデル（Low-tier: 定型実行・コード生成・検証）の境界線を示したワークフロー。
 
@@ -146,7 +146,7 @@ flowchart TD
     Sync -.->|重大な意思決定 ADR起票の相談| Spec
 ```
 
-### 2. 各スキルの推奨モデル配分一覧 📊
+### 📊 2. 各スキルの推奨モデル配分一覧
 
 | スキル名 | 推奨モデル | 頻度 | トークン節約の視点と理由 |
 | :--- | :---: | :---: | :--- |
@@ -158,7 +158,7 @@ flowchart TD
 | **`sddd-sync`** | **下級〜中級** ⚡ | 高（日常） | Git diffから変更箇所（型・API・画面）を抽出し、既存ドキュメントのフォーマットにマッピングして追記する定型作業が主。下級モデルで十分こなせる。 |
 | **`sddd-commit`** | **下級** ⚡ | **極高（日常）** | Git diffと `commitlint` 規約から日本語Conventional Commit案を生成する軽量タスク。下級モデルで高速・低コストに回る。 |
 
-### 3. コスト削減を最大化する運用のコツ 💡
+### 💡 3. コスト削減を最大化する運用のコツ
 
 > [!TIP]
 > **「下級モデルが迷わない Task」を上級モデルに書かせる**
@@ -173,7 +173,7 @@ flowchart TD
 > `sddd-implement-ado` で下級モデルがテストエラーやコンパイルエラーを解決できず、**2〜3往復ループしたら即座に上級モデルに切り替える**こと。
 > 下級モデルの泥沼デバッグは最もトークンを無駄遣いするため、「詰まったら即上級」が鉄則です。
 
-### 4. `sddd-implement-ado` 内部での Plan/Implement モデル分割戦略 🔍
+### 🔍 4. `sddd-implement-ado` 内部での Plan/Implement モデル分割戦略
 
 `sddd-implement-ado` はスキル内部が **Plan（計画・承認）** と **Implement（実装・検証）** に分かれている。ここをモデル分割すべきかの判断基準。
 
@@ -201,7 +201,7 @@ flowchart TD
     classDef low fill:#e6f7ff,stroke:#66b2ff,stroke-width:2px;
 ```
 
-#### パターン別おすすめ運用 🎯
+#### 🎯 パターン別おすすめ運用
 
 | ステップの性質 | Plan（Step 1〜2） | Implement（Step 3〜6） | 運用の理由とメリット |
 | :--- | :---: | :---: | :--- |
@@ -209,7 +209,7 @@ flowchart TD
 | **B. 難関ステップ**<br/>（複雑な状態管理、複数モジュール連携、非自明なアルゴリズム） | **上級** 👑 | **下級** ⚡ | **【超効果的！】**<br/>既存コードの読み込みと精密な変更行計画は上級モデルに解かせ、承認された「完璧なPlan」をプロンプトに残した状態で下級モデルへスイッチして実装させる。 |
 | **C. デバッグ・復旧時**<br/>（下級モデルがテストをパスできず詰まった時） | - | **上級に緊急切替** 👑 | 下級モデルが2〜3回ループしたら、手動で上級モデルに切り替えてエラーを即座に解決させる（3ストライクルール）。 |
 
-### 5. `sddd-spec-ado`（設計フェーズ）のスキップ判断基準 ⚖️
+### ⚖️ 5. `sddd-spec-ado`（設計フェーズ）のスキップ判断基準
 
 `sddd-refinement-ado` の後、**`sddd-spec-ado` を挟むフルルート** と **直接実装計画を立てるショートカットルート** のどちらを選ぶべきかの分岐フロー。
 
@@ -228,7 +228,7 @@ flowchart TD
     Shortcut -.->|実装後に仕様とのズレがあれば| Sync["⚡ sddd-sync で差分吸収"]
 ```
 
-#### フルルート vs ショートカットルートの比較 🧭
+#### 🧭 フルルート vs ショートカットルートの比較
 
 | 観点 | `sddd-spec-ado` を挟む（フルルート） 👑 | `sddd-spec-ado` をスキップ（ショートカット） ⚡ |
 | :--- | :--- | :--- |
