@@ -1,81 +1,90 @@
 # Skill-Doc Driven Development Harness 🛠️
 
-Skillsとドキュメントを共通言語に、人とAIの協調開発を支える『スキル・ドキュメント駆動開発（SDDD）』の軽量ハーネス
+**Skill-Doc Driven Development Harness（SDDD Harness）** は、ドキュメント（仕様書・設計判断・デザイン方針）と Skills（実行可能な開発手順書）を共通言語として、人間とAIエージェントが認識を揃えながら開発を進めるためのフレームワークである。
+
+AIにいきなりコードを書かせると、「背景や全体設計を知らないまま動くコードだけ作ってしまい、仕様とコードが乖離する」「後から人間が読んでも意図が分からない」といった問題が起きがちだ。SDDDでは、要件定義・設計・実装・ドキュメント同期の各工程をスキルとして定義することで、**人間が判断・承認しやすい分かりやすい文章とドキュメントを保ちながら、高品質な開発サイクルを回すこと**を目指している。
 
 ![SDDD Concept](./docs/images/sddd_concept.jpg)
 
 ### SDDDを支える2つの柱 🏛️
 
-- **Documents（ドキュメント）**: プロジェクトの「Single Source of Truth（単一の真実の情報源）」。AIと人間が仕様や設計のコンテキストを共有し、ブレなく開発を進めるための指針となる。
-- **Skills（スキル）**: 開発プロセスの「Executable Runbook（実行可能な手順書）」。要件定義から実装、ドキュメント同期まで、各工程におけるAIの動きを制御する軽量ハーネスとして機能し、高品質なアウトプットを安定して引き出す。
+- **Documents（ドキュメント）**: プロジェクトにおける「Single Source of Truth（単一の真実の情報源）」。システムの構成、データモデル、機能仕様、アーキテクチャの決定理由、デザイン思想などを体系的に記録する。AIと人間が常に同じコンテキストを共有できるため、前提のズレや手戻りを防げる。
+- **Skills（スキル）**: 開発プロセスの「Executable Runbook（実行可能な手順書）」。要件の深掘りから設計、実装、ドキュメントの逆同期、コミットメッセージ作成まで、各工程でAIが守るべき調査手順や出力品質を規定し、誰が使っても安定したアウトプットを引き出す。
 
 ## Skills概要 📖
 
+開発のライフサイクルに合わせて、以下のスキル群を用意している。要件やタスクをリポジトリ内の Markdown で管理する**ローカル完結版**と、**Azure DevOps（ADO）連携版**の2系統があり、チームの運用に合わせて選択できる。
+
 ### sddd-init-docs 🏗️
 
-既存プロジェクトからSDDD用のドキュメント（`docs/spec/`、`docs/adr/`）を一括初期生成するSkills。
+既存のプロジェクトに対してSDDDを新しく導入するときに、**最初の一歩として実行する初期ドキュメント生成スキル**。
+コードベースを段階的に解析したうえで、ユーザーへの1ラウンドの確認（Grilling）を通じてビジネス目的やターゲット像をすり合わせ、`docs/spec/`（システム構成・データモデル・機能仕様）と初期の `docs/adr/0001-technology-stack.md` を一括構築する。
 
 ### sddd-design-concept 🎨
 
-デザインコンセプトを明確にするためのSkills。
+Webアプリケーションの**デザイン哲学、UI/UXの体験ゴール、トーン＆マナー、カラーやタイポグラフィなどのデザイントークン**を定義・整備するスキル。
+既存のデザイン資料や技術スタックを調べたうえで、対話（Grilling）を通じて世界観や設計意図を言語化し、`docs/design/concept.md` および `docs/design/tokens.md` として出力する。実装担当（人間・AI）が「なぜこの見た目・余白・色なのか」を理解した上でUIを作れるようにするための土台となる。
 
 ### sddd-refinement / sddd-refinement-ado 🎯
 
-要件やワークアイテムを明確にするためのSkills。
-- **`sddd-refinement`**: `docs/backlog/` に構造化Markdownとして書き出す（ローカル完結版）
-- **`sddd-refinement-ado`**: Azure DevOpsのワークアイテムへ反映する（ADO連携版）
+アイデア段階の要望や起票されたばかりのアイテム（Feature, PBI / User Story, Bug）について、**開発に着手できる状態（Definition of Ready）まで要件と受入基準を磨き上げるスキル**。
+実装詳細（クラス名やDBカラムなど）には踏み込まず、「誰のどんな課題を解決するのか（Why）」「正常系・異常系でどう振る舞うべきか（What）」を対話で深掘りする。合意した内容は、背景や利用シナリオが第三者にも分かる文章として出力する。
+- **`sddd-refinement`**: リポジトリ内の `docs/backlog/` に構造化 Markdown として書き出す（ローカル完結版）。
+- **`sddd-refinement-ado`**: Azure DevOps のワークアイテム（`Description` / `AcceptanceCriteria` や分割した子PBI）へ反映する（ADO連携版）。
 
 ### sddd-spec / sddd-spec-ado 📐
 
-要件・アイテムを基に設計を行い、親アイテムへの技術設計サマリー追記と具体的な子Task作成を行うSkills（必要に応じてADRも起票）。
-- **`sddd-spec`**: 親ファイルへの追記と `docs/backlog/<###>-<slug>/task-XX-*.md` の書き出し（ローカル完結版）
-- **`sddd-spec-ado`**: Azure DevOpsの親アイテム更新と子Task起票（ADO連携版）
+Refinement が完了した PBI や Bug をもとに、**アーキテクチャ・データモデル・API・UIステートの設計を固め、段階的な実装ステップ（Task）に分解するスキル**。
+既存の `docs/spec/` や `docs/design/`、`docs/adr/` を踏まえたうえで技術的な判断事項を対話で詰め、全体の設計見取り図（技術設計サマリー）を親アイテムに追記し、実装可能な粒度の子 Task を作成する。トレードオフを伴う重要な技術選定があった場合は `docs/adr/` に ADR を起票する（確定仕様である `docs/spec/` 自体は実装完了まで書き換えない）。
+- **`sddd-spec`**: 親ファイル（`pbi.md` / `bug.md`）への設計サマリー追記と、同フォルダへの `task-XX-*.md` 書き出しを行う（ローカル完結版）。
+- **`sddd-spec-ado`**: Azure DevOps の親ワークアイテム更新と、子 Task ワークアイテムの一括起票を行う（ADO連携版）。
 
 ### sddd-implement / sddd-implement-ado 💻
 
-親アイテム（技術設計サマリー・受入基準）と子Taskを基に実装を行うSkills。
-実装後に `docs/spec/` を最新の実装内容へJIT同期する。
-- **`sddd-implement`**: `docs/backlog/` のTaskファイルに基づき実装し、フロントマター `status` を `done` へ更新（ローカル完結版）
-- **`sddd-implement-ado`**: Azure DevOpsのTaskに基づき実装し、ADOのStateを `Done` へ更新（ADO連携版）
+作成された子 Task と親アイテム（要件・受入基準・技術設計サマリー）をもとに、**「実装計画の立案 → ユーザーの承認（LGTM） → 実装 → レビュー・自己修正 → 仕様書のJIT同期 → テスト検証・完了更新」**という安全なサイクルで実装を進めるスキル。
+コードを書く前に必ず人間が理解しやすい日本語で実装計画を提示して承認を得るため、意図しない変更を防げる。実装とテストが完了した直後に、変更内容を `docs/spec/` へ自動で反映（JIT同期）する。
+- **`sddd-implement`**: `docs/backlog/` の Task ファイルに基づき実装し、完了時にフロントマターの `status` を `done` へ更新する（ローカル完結版）。
+- **`sddd-implement-ado`**: Azure DevOps の Task に基づき実装し、完了時に ADO の State を `Done` へ更新する（ADO連携版）。
 
 ### sddd-sync 🔄
 
-ワンショットで実装したコードを設計に反映するSkills。
+プロトタイピングやホットフィックス、ワンショットの実装などによって**コード側を先行して変更したあとに、仕様書（`docs/spec/`）や ADR（`docs/adr/`）へ実態を逆同期（リバース反映）するスキル**。
+Git の差分や変更されたコードを読み取り、新しく増えたデータモデル・API・画面仕様を既存のドキュメント構成に馴染む自然な文章で追記・マージする。重大な技術選定が含まれる場合は ADR の起票も提案するため、ドキュメントが古くなる（ドリフトする）のを防げる。
 
 ### sddd-commit 📝
 
-`git-commit` スキルをベースに、日本語の Conventional Commit メッセージ案を生成する薄いラッパーSkills（commitlint 100文字制限準拠・Git書き込みなしの提案専用）。
+`git-commit` スキルをベースに、**現在の変更差分とリポジトリの `commitlint` ルールから日本語の Conventional Commit メッセージ案を生成する提案専用スキル**。
+`sddd-*` 運用の安全ガードレールに従い、`git add` や `git commit` などの書き込み操作は一切行わない。`commitlint` の「1行あたり100文字以内」の制約を守りつつ、変更の背景（Why）・主な内容（What）・影響範囲（Impact）が履歴から読み取れるように、`body` をしっかり記述したメッセージ案を提示する。
 
 ## フォルダ構成 📁
 
-Skillsによって生成されるフォルダ構成例。
+Skills によってプロジェクト内に生成・管理されるドキュメントの標準的なディレクトリ構成例。各ディレクトリが担う役割は以下の通り。
 
-```
+```text
 docs/
-  spec/
-    features.md
-    data-models.md
-    system-architecture.md
-  adr/
-    001-ui-ux-原則.md
-    002-state-management-原則.md
-    ...
-  design/
-    concept.md
-    tokens.md
-  backlog/                  # ローカル完結版 (sddd-refinement/spec/implement) 使用時
-    001-login-screen/
-      pbi.md
-      task-01-api.md
-      task-02-ui.md
+├── spec/                      # システムの現在の確定仕様（Single Source of Truth）
+│   ├── features.md            # 全体機能マップ、画面仕様、ユースケース、エラー処理
+│   ├── data-models.md         # エンティティ定義、型構造、DBスキーマ、制約
+│   └── system-architecture.md # システム構成、API一覧、外部連携、インフラ情報
+├── adr/                       # 重要な技術選定・設計判断の記録（イミュータブルな履歴）
+│   ├── 0001-technology-stack.md
+│   └── 0002-state-management-policy.md
+├── design/                    # アプリ全体で共有するUI/UXの思想とデザイン基準
+│   ├── concept.md             # デザイン哲学、ペルソナ、トーン＆マナー、レイアウト原則
+│   └── tokens.md              # カラー、タイポグラフィ、余白、角丸などのトークン定義
+└── backlog/                   # ローカル完結版（sddd-refinement / spec / implement）使用時の作業領域
+    └── 001-login-screen/
+        ├── pbi.md             # 要件・受入基準 ＋ 技術設計サマリー
+        ├── task-01-api.md     # 実装ステップ1（API・データ層など）
+        └── task-02-ui.md      # 実装ステップ2（画面・UI層など）
 ```
 
 ### モノレポ / ポリレポ両対応 🧩
 
-各スキルはワークスペース内の `.git` 配置およびマルチルート構成から**単一リポジトリ（モノレポ含む）かポリレポかを自動判定**する。
+各スキルは、ワークスペース内の `.git` 配置およびマルチルート構成から**単一リポジトリ（モノレポ含む）かポリレポかを自動判定**する。
 
-- **単一リポジトリ / モノレポ**: 追加設定不要でルート直下の `docs/` をそのまま利用する。
-- **ポリレポ（ワークスペースまとめ運用）**: ドキュメント集約用のメタリポジトリ（例: `project-docs/`）に `docs/` を配置し、`.code-workspace` または親フォルダ配下で各アプリリポジトリと束ねる構成を推奨。複数リポジトリを検出すると、各スキルの `references/polyrepo-guidelines.md` が自動適用され、リポジトリ名付きパス・実行ディレクトリ指定・`git -C` 差分取得・リポジトリ別コミットメッセージ案が有効になる。
+- **単一リポジトリ / モノレポ**: 追加設定は不要で、ルート直下の `docs/` をそのまま利用する。
+- **ポリレポ（ワークスペースまとめ運用）**: フロントエンドとバックエンドなどでリポジトリが分かれている場合は、ドキュメント集約用のメタリポジトリ（例: `project-docs/`）に `docs/` を配置し、`.code-workspace` や親フォルダ配下で各アプリリポジトリと束ねる構成を推奨する。複数リポジトリが検出されると、各スキルの `references/polyrepo-guidelines.md` が自動的に適用され、リポジトリ名付きのパス表記、実行ディレクトリの明示、`git -C` による差分取得、リポジトリ別のコミットメッセージ案生成が有効になる。
 
 ```text
 my-project.code-workspace
@@ -161,8 +170,8 @@ flowchart TD
     subgraph ImpPhase ["🛠️ Implement フェーズ（Step 3〜6）"]
         S3["Step 3: コード実装"]
         S4["Step 4: コードレビュー & 自己修正"]
-        S5["Step 5: テスト・検証実行"]
-        S6["Step 6: Task 状態更新"]
+        S5["Step 5: 仕様ドキュメントの JIT 同期"]
+        S6["Step 6: テスト・検証 & Task 状態更新"]
     end
 
     S1 --> S2
