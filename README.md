@@ -1,5 +1,9 @@
 # 🛠️ Skill-Doc Driven Development Harness
 
+<p align="center">
+  <img src="./docs/images/sddd_icon.jpg" alt="SDDD Icon" width="120" />
+</p>
+
 **Skill-Doc Driven Development Harness（SDDD Harness）** は、ドキュメント（仕様書・設計判断・デザイン方針）と Skills（実行可能な開発手順書）を共通言語として、人間とAIエージェントが認識を揃えながら開発を進めるためのフレームワークである。
 
 AIにいきなりコードを書かせると、「背景や全体設計を知らないまま動くコードだけ作ってしまい、仕様とコードが乖離する」「後から人間が読んでも意図が分からない」といった問題が起きがちだ。SDDDでは、要件定義・設計・実装・ドキュメント同期の各工程をスキルとして定義することで、**人間が判断・承認しやすい分かりやすい文章とドキュメントを保ちながら、高品質な開発サイクルを回すこと**を目指している。
