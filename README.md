@@ -15,6 +15,23 @@ AIにいきなりコードを書かせると、「背景や全体設計を知ら
 
 開発のライフサイクルに合わせて、以下のスキル群を用意している。要件やタスクをリポジトリ内の Markdown で管理する**ローカル完結版**と、**Azure DevOps（ADO）連携版**の2系統があり、チームの運用に合わせて選択できる。
 
+```mermaid
+flowchart LR
+    subgraph Setup ["初期構築・基盤"]
+        direction TB
+        Init["sddd-init-docs<br/>仕様・ADR初期生成"]
+        Design["sddd-design-concept<br/>デザイン定義"]
+    end
+
+    subgraph Main ["日常の開発サイクル（ローカル / ADO）"]
+        Refine["sddd-refinement / -ado<br/>要件定義"] --> Spec["sddd-spec / -ado<br/>設計・Task化"] --> Impl["sddd-implement / -ado<br/>実装・JIT同期"]
+    end
+
+    Setup --> Main
+    Sync["sddd-sync<br/>先行コードの逆同期"] -.->|"仕様書を更新"| Main
+    Main -.->|"変更差分"| Commit["sddd-commit<br/>コミット案作成"]
+```
+
 ### sddd-init-docs 🏗️
 
 既存のプロジェクトに対してSDDDを新しく導入するときに、**最初の一歩として実行する初期ドキュメント生成スキル**。
