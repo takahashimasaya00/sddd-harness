@@ -1,4 +1,4 @@
-﻿# Azure DevOps Work Item フィールド仕様 & MCP 呼び出しリファレンス
+# Azure DevOps Work Item フィールド仕様 & MCP 呼び出しリファレンス
 
 Azure DevOps MCP (`azure-devops`) を利用して Work Item の取得・更新・子アイテム作成を行う際のリファレンスです。
 
@@ -84,12 +84,12 @@ FeatureのGrillingによって複数のPBIに分解された場合、`action: "a
   "items": [
     {
       "title": "PBI 1 タイトル",
-      "description": "### ユーザーストーリー\n...\n### 受入基準\n...",
+      "description": "### 背景・目的\n...\n### ユーザーストーリー\n...\n### 機能要件・利用シナリオ\n...\n### 受入基準\n...",
       "format": "Markdown"
     },
     {
       "title": "PBI 2 タイトル",
-      "description": "### ユーザーストーリー\n...\n### 受入基準\n...",
+      "description": "### 背景・目的\n...\n### ユーザーストーリー\n...\n### 機能要件・利用シナリオ\n...\n### 受入基準\n...",
       "format": "Markdown"
     }
   ]
