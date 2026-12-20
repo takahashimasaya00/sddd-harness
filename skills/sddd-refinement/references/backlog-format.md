@@ -14,6 +14,8 @@ docs/backlog/
 │   └── feature.md
 ├── 002-login-screen/
 │   ├── pbi.md              # 要件・受入基準 + 技術設計サマリー
+│   ├── assets/             # （任意）画面イメージ等の添付画像
+│   │   └── ui-mockup.png
 │   ├── task-01-api.md      # 実装ステップ1
 │   └── task-02-ui.md       # 実装ステップ2
 └── 003-fix-session-timeout/
@@ -82,6 +84,9 @@ updated_at: "YYYY-MM-DD"
 
 ## 📖 機能要件・利用シナリオ (What)
 <操作フロー、正常系・異常系・データ0件時の振る舞いを文章で記述>
+
+## 🖼️ イメージ・図解（任意・複雑な場合のみ）
+<!-- 画面イメージ画像（![画面イメージ](./assets/ui-mockup.png)）、ASCIIワイヤーフレーム、または業務レベルの Mermaid 図を記載 -->
 
 ## ✅ 受入基準 (Acceptance Criteria)
 - [ ] **シナリオ1（正常系）: <シナリオ名>**

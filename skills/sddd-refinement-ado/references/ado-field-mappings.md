@@ -98,3 +98,55 @@ FeatureのGrillingによって複数のPBIに分解された場合、`action: "a
 
 > [!TIP]
 > プロジェクトのプロセスが `Agile` の場合は `workItemType: "User Story"`、`Scrum` の場合は `workItemType: "Product Backlog Item"` を指定します（事前にFeatureのコンテキストや既存アイテムの種別から判定）。
+
+---
+
+## 4. 画像のアップロードと Work Item への埋め込み（任意）
+
+複雑な PBI 等で画面イメージや図解画像（PNG 等）を添える場合は、添付ファイルとしてアップロードした上で `System.Description` にインライン埋め込みします。
+
+> [!NOTE]
+> Azure DevOps の Work Item 本文は Wiki と異なり **Mermaid 記法を自動描画しない**ため、シーケンス図等を視覚的に表示したい場合は PNG 等の画像に変換してから以下の手順で埋め込みます。
+
+### Step A: 画像のアップロード (`wit_work_item_attachment_upload`)
+画像ファイルを Base64 エンコードしてアップロードし、返却される `attachmentUrl` を取得します。
+
+```json
+{
+  "project": "<ProjectName>",
+  "fileName": "ui-mockup.png",
+  "content": "<Base64エンコードした画像データ>"
+}
+```
+
+> [!TIP]
+> Base64 文字列が大きすぎるとコンテキスト圧迫やサイズ上限の原因になるため、必要に応じて事前にリサイズ・圧縮して軽量化してからエンコードすること。
+
+### Step B: Work Item への添付リンク紐づけ (`wit_work_item_attachment_link`)
+取得した `attachmentUrl` を対象 Work Item の Attachments タブにも紐づけます。
+
+```json
+{
+  "project": "<ProjectName>",
+  "workItemId": <WorkItemId>,
+  "attachmentUrl": "<Step Aで取得したURL>",
+  "comment": "AI Refinement イメージ画像"
+}
+```
+
+### Step C: `System.Description` へのインライン埋め込み
+Step A で取得した `attachmentUrl` を本文に埋め込んで `wit_work_item_write` で更新します。
+
+- **Markdown 形式のフィールドの場合**:
+  ```markdown
+  ### 🖼️ イメージ・図解
+  ![画面イメージ](<attachmentUrl>)
+  ```
+- **HTML 形式のフィールドの場合**:
+  ```html
+  <h3>🖼️ イメージ・図解</h3>
+  <img src="<attachmentUrl>" alt="画面イメージ" />
+  ```
+
+> [!NOTE]
+> 既存 Work Item の `System.Description` が HTML 形式で管理されている場合、Markdown 記法 `![...](...)` をそのまま送ると文字列として表示されることがあるため、対象フィールドの既存フォーマットに合わせて記述すること。また、作業用に生成した一時画像ファイルがワークスペース内に残る場合は、アップロード完了後に不要な一時ファイルを削除して作業ツリーをクリーンに保つこと。
