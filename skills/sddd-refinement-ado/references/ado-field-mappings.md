@@ -84,12 +84,12 @@ FeatureのGrillingによって複数のPBIに分解された場合、`action: "a
   "items": [
     {
       "title": "PBI 1 タイトル",
-      "description": "### 背景・目的\n...\n### ユーザーストーリー\n...\n### 機能要件・利用シナリオ\n...\n### 受入基準\n...",
+      "description": "### 🎯 背景・目的 (Why)\n...\n### 👤 ユーザーストーリー\n...\n### 📖 機能要件・利用シナリオ (What)\n...\n### ✅ 受入基準 (Acceptance Criteria)\n...",
       "format": "Markdown"
     },
     {
       "title": "PBI 2 タイトル",
-      "description": "### 背景・目的\n...\n### ユーザーストーリー\n...\n### 機能要件・利用シナリオ\n...\n### 受入基準\n...",
+      "description": "### 🎯 背景・目的 (Why)\n...\n### 👤 ユーザーストーリー\n...\n### 📖 機能要件・利用シナリオ (What)\n...\n### ✅ 受入基準 (Acceptance Criteria)\n...",
       "format": "Markdown"
     }
   ]
