@@ -6,13 +6,13 @@ description: >-
   Takes into account docs/design/ (design concept, design tokens) if present to establish implementation plans.
   Follows a strict single-task cycle without Git write operations: plan implementation (without modifying project files), obtain user approval, execute implementation,
   run tests/verification commands, perform code review with macro design checks and conditional criteria (re-running verification after fixes),
-  sync docs/spec/ (JIT Sync), and update the ADO Task status to Done.
+  sync docs/spec/ (JIT Sync), and report completion with a commit message draft without closing the ADO Task.
   Always trigger this skill whenever the user asks to implement a specific single ADO Task step-by-step with plan review, or mentions 'sddd-implement-step-ado'.
 ---
 
 # Azure DevOps Single-Task Implementation (`sddd-implement-step-ado`)
 
-`sddd-spec-ado` 等によって起票された Azure DevOps の `Task` ワークアイテム、およびその**親ワークアイテム（Feature, Product Backlog Item, Bug）**に記載された要件・受入基準・再現手順に基づき、計画・実装・テスト検証・レビュー・JIT同期・完了更新を段階的に進める実装実行スキル。
+`sddd-spec-ado` 等によって起票された Azure DevOps の `Task` ワークアイテム、およびその**親ワークアイテム（Feature, Product Backlog Item, Bug）**に記載された要件・受入基準・再現手順に基づき、計画・実装・テスト検証・レビュー・JIT同期・完了報告を段階的に進める実装実行スキル（Gitコミットを行わないため、ADO Task の `Done` 更新は行わずコミット後に委ねる）。
 リポジトリ内に `docs/design/` フォルダが存在する場合は、記載されているデザインコンセプトやデザイントークンも前提として考慮し、世界観・トンマナ・UI原則に調和した実装計画の立案および実装・レビューを行う。
 
 ---
@@ -31,8 +31,9 @@ description: >-
    - 実装後はまず Task Description に定義された検証コマンド（`npm run test`, `npm run lint`, `npm run build` 等）を実行し、機械的に検出できるエラーをすべて解消する。テストコードが存在する場合は必ずテストを実行し、コードレビューで修正を行った場合も再実行してグリーンを確認する。
 6. **独立コンテキスト・2パス・証拠ベースのコードレビューと修正 (Review & Fix)**:
    - テスト・静的解析の通過後、実装時のバイアスを排した独立コンテキスト（サブエージェント利用可能時は読み取り専用の独立サブエージェント）で、「正しさ・仕様（Pass 1）」と「マクロ設計・SOLID/DRY（Pass 2）」の2パスレビューを実施する。すべての指摘はファイル・行番号・根拠を必須とし、`Blocker`/`Major` のみを修正（修正後は検証コマンドを再実行、再レビューループは行わない）する。
-7. **ドキュメントのJIT同期とタスク状態の更新 (Sync & Done)**:
-   - 実装・検証・レビュー修正が完了してコードが確定した直後、Taskの「仕様ドキュメント同期対象（JIT Sync）」と実際の実装内容に基づき、`docs/spec/` 本体（必要に応じて `CONTEXT.md` 等）を自律的に更新（JIT同期）し、ADO Task の State を `Done`（完了）に更新する。
+7. **ドキュメントのJIT同期と未コミット状態の維持 (Sync Only, No Remote Close)**:
+   - 実装・検証・レビュー修正が完了してコードが確定した直後、Taskの「仕様ドキュメント同期対象（JIT Sync）」と実際の実装内容に基づき、`docs/spec/` 本体（必要に応じて `CONTEXT.md` 等）を自律的に更新（JIT同期）する。
+   - 本スキルは Git コミットを行わないため、**ADO Task の `System.State` は `Done` に更新しない**（未コミット状態で外部の共有ボードが完了扱いになるのを防ぐため）。Task のクローズは、ユーザーによるコミット完了後（または自動コミットを伴う `sddd-implement-ado`）に委ねる。
 
 ---
 
@@ -173,15 +174,16 @@ description: >-
 
 ---
 
-### Step 6: 仕様ドキュメントの JIT 同期 & ADO Task の状態更新・完了報告 (Sync & Done)
+### Step 6: 仕様ドキュメントの JIT 同期 & 完了報告 (Sync & Report)
 
 1. **仕様ドキュメントの自律的な更新（JIT 同期）**:
    - Task Description の「仕様ドキュメント同期対象 (JIT Sync)」に指定された対象ファイルおよび反映要点と、Step 3〜5 で確定した実装・変更内容をもとに、リポジトリの `docs/spec/` 本体（および必要に応じて `CONTEXT.md` 等）を更新する。
    - 他の PBI 作業によって `docs/spec/` が更新されている場合でも、既存の記載スタイル・構造を尊重しながら最新のコード実態と矛盾しないよう自然にマージする。
    - ※今回のTaskにドキュメント更新対象が存在しない場合（純粋な内部リファクタリングやテスト追加のみ等）は、その旨を完了報告に記載してスキップする。
 
-2. **ADO Task の State 更新**:
-   - すべての検証・レビュー修正・JIT同期が完了したら、ADO MCP の `wit_work_item_write` ツールを使用して、対象 Task の `System.State` フィールドを `Done` (または完了状態) に更新する。
+2. **ADO Task の状態は更新しない**:
+   - 本スキルは Git 書き込み操作（コミット）を行わないため、**ADO MCP の `wit_work_item_write` による `System.State` の `Done` 更新は行わない**。
+   - 完了報告の中で、コミット完了後にユーザー自身で ADO Task を `Done`（完了状態）へ更新するよう案内する。
 
 3. **完了報告**:
    - 単語の羅列ではなく、何が達成されてどう検証したのかが読み手に明確に伝わる自然な日本語の文章で、以下の内容をユーザーに報告する：
@@ -190,7 +192,7 @@ description: >-
      - デザインコンセプト・トークンの適用内容（UIステップの場合）
      - 実行したテスト・検証コマンドとその結果（レビュー修正後の再検証結果を含む）
      - コードレビューで確認した観点（発動した条件付き観点を含む）、`Blocker`/`Major` として修正した内容、および `Minor` として参考共有する項目
-     - ADO Task の `Done` への更新完了通知
      - **コミットメッセージ案**: Conventional Commit形式に則ったコミットメッセージ案（変更内容と対象のADO Task/親アイテムのIDを含めること）
+     - **ADO Task の状態更新案内**: 未コミットのため ADO Task は `Done` に更新していない旨と、コミット完了後に `Done` へ更新する案内
      - （次ステップが存在する場合）次のステップの概要案内
 

@@ -66,14 +66,14 @@ Refinement が完了した PBI や Bug をもとに、**アーキテクチャ・
 親アイテム（PBI / Bug）に紐づく未完了の子 Task 群を、**「着手前の1回確認（対象Task一覧・作業ブランチ・クリーン状態チェック）→ Task単位のサブエージェント委譲による自律実装（計画自動承認）→ テスト・静的解析 → 独立2パスコードレビュー・自己修正 → 仕様書のJIT同期・Task完了更新 → Taskごとの自動コミット」**のサイクルで一括完走させるオーケストレータースキル。
 Task ごとにサブエージェントへ委譲することでコンテキスト肥大化を防ぎ、3ストライクルール（テスト・ビルド修正の連続失敗）や人間判断が必要な `Blocker` 検出時はコミットせず即停止するサーキットブレーカーを備える（`git push` や履歴改変は全面禁止）。
 - **`sddd-implement`**: `docs/backlog/` の親アイテム（`pbi.md` / `bug.md`）配下の未完了 Task を一括実行し、完了時に各 Task および親の `status` を `done` へ更新する（ローカル完結版）。
-- **`sddd-implement-ado`**: Azure DevOps の親ワークアイテム配下の未完了子 Task を一括実行し、完了時に各 ADO Task の State を `Done` へ更新する（ADO連携版）。
+- **`sddd-implement-ado`**: Azure DevOps の親ワークアイテム配下の未完了子 Task を一括実行し、各 Task の自動コミット成功後に ADO の State を `Done` へ更新する（ADO連携版）。
 
 ### 💻 sddd-implement-step / sddd-implement-step-ado
 
 個別の単一 Task と親アイテム（要件・受入基準・技術設計サマリー）をもとに、**「実装計画の立案 → ユーザーの承認（LGTM） → 実装 → テスト・静的解析 → 独立2パスコードレビュー・自己修正 → 仕様書のJIT同期・完了更新」**という慎重なサイクルで 1 Task ずつ実装を進めるスキル（Git書き込み操作は一切行わない）。
 複雑な仕様や難関ステップで人間と実装計画をすり合わせてから進めたい場合や、手動コミット運用を行いたい場合に選択する。
 - **`sddd-implement-step`**: `docs/backlog/` の単一 Task ファイルに基づき実装し、完了時にフロントマターの `status` を `done` へ更新する（ローカル完結版）。
-- **`sddd-implement-step-ado`**: Azure DevOps の単一 Task に基づき実装し、完了時に ADO の State を `Done` へ更新する（ADO連携版）。
+- **`sddd-implement-step-ado`**: Azure DevOps の単一 Task に基づき実装・検証・JIT同期とコミットメッセージ案の提示まで行う（未コミットのため ADO の State は更新せず、コミット後に `Done` へ更新する ADO連携版）。
 
 ### 🔄 sddd-sync
 

@@ -3,14 +3,14 @@ name: sddd-implement-ado
 description: >-
   Autonomously implement all remaining Azure DevOps child Task items under a parent work item (PBI or Bug) created by sddd-spec-ado.
   Performs a single upfront confirmation (target tasks, execution order, clean git working tree, non-main feature branch), then delegates each Task to an isolated subagent
-  with auto-approved planning, runs verification commands, executes independent 2-pass adversarial code review, syncs docs/spec/ (JIT Sync), updates ADO Task State to Done,
-  and auto-commits per Task following sddd-commit conventions (without pushing or modifying history). Stops immediately on circuit-breaker conditions (3-strike failure or Blocker requiring human judgment).
+  with auto-approved planning, runs verification commands, executes independent 2-pass adversarial code review, syncs docs/spec/ (JIT Sync), auto-commits per Task following sddd-commit conventions (without pushing or modifying history),
+  and updates ADO Task State to Done after commit succeeds. Stops immediately on circuit-breaker conditions (3-strike failure or Blocker requiring human judgment).
   Always trigger this skill whenever the user asks to implement an ADO PBI/Bug and its child tasks in batch, auto-implement ADO tasks, or mentions 'sddd-implement-ado'.
 ---
 
 # Azure DevOps PBI/Bug Autonomous Implementation (`sddd-implement-ado`)
 
-`sddd-spec-ado` によって起票された Azure DevOps の親ワークアイテム（`Product Backlog Item`, `Bug` 等）に紐づく未完了の子 `Task` 群を、**着手前の1回確認**ののち、**Task単位のサブエージェント委譲・プラン自動承認・検証・独立レビュー・JIT同期・ADO状態更新・Taskごとの自動コミット**で自律的に完走させるバッチ実装オーケストレータースキル。
+`sddd-spec-ado` によって起票された Azure DevOps の親ワークアイテム（`Product Backlog Item`, `Bug` 等）に紐づく未完了の子 `Task` 群を、**着手前の1回確認**ののち、**Task単位のサブエージェント委譲・プラン自動承認・検証・独立レビュー・JIT同期・Taskごとの自動コミット・ADO状態更新**で自律的に完走させるバッチ実装オーケストレータースキル。
 
 ※1 Task ずつ実装計画を人間とすり合わせてから進めたい難関タスクや、Git書き込みを伴わない手動運用を行いたい場合は、`sddd-implement-step-ado` を使用すること。
 
@@ -29,7 +29,7 @@ description: >-
    - 複数Taskを単一コンテキストで連続実装することによるコンテキスト肥大化・品質劣化を防ぐため、親オーケストレーターは全体進行・事前チェック・Task間引き継ぎ・自動コミット・最終確認に専念する。
    - 各Taskの実装・検証・JIT同期は **Taskごとに独立したサブエージェント** へ委譲し、コードレビューも **読み取り専用の独立レビューサブエージェント** で実施する（サブエージェント非対応環境では、Task単位でスコープとロールを明示的に区切ってフォールバック実行する）。
 4. **Task単位の完全サイクル＆チェックポイント確定 (Atomic Task Cycle)**:
-   - 各Taskで `実装（計画自動承認）→ テスト・静的解析 → 独立2パスレビュー＆修正 → 再検証 → JIT同期 → ADO Task Done更新 → 自動コミット` を完結させ、チェックポイントを確定してから次Taskへ進む。
+   - 各Taskで `実装（計画自動承認）→ テスト・静的解析 → 独立2パスレビュー＆修正 → 再検証 → JIT同期 → 自動コミット → ADO Task Done更新` を完結させ、チェックポイントを確定してから次Taskへ進む（未コミット状態で ADO Task が `Done` になるのを防ぐため、必ずコミット成功後に状態更新する）。
 5. **サーキットブレーカー（3ストライクルール＆即停止）**:
    - 検証エラーが **2〜3回の修正試行** でも解消しない場合、またはコードレビューで仕様矛盾や人間判断が必要な `Blocker` が検出された場合は、**絶対にコミットせず（ADO Task も `Done` にせず）即時停止**し、状況をユーザーに報告してエスカレーションする。
 6. **親ワークアイテムの受入基準とデザイン原則の貫徹**:
@@ -74,7 +74,7 @@ description: >-
      - 対象の親ワークアイテム（種別・ID・タイトル）
      - 実行予定の未完了子 Task 一覧（実行順・Task ID・タイトル）およびスキップする完了済み Task
      - 作業ブランチ名と `git status` クリーン確認結果
-     - 実行方針（各Taskの計画確認は自動承認、Taskごとにサブエージェント委譲・独立レビュー・JIT同期・ADO `Done` 更新・自動コミット、`git push` なし）
+     - 実行方針（各Taskの計画確認は自動承認、Taskごとにサブエージェント委譲・独立レビュー・JIT同期・自動コミット・ADO `Done` 更新、`git push` なし）
    - ユーザーから承認を得るまで Phase 2 へ進まない。
 
 ---
@@ -111,18 +111,19 @@ description: >-
   - **自律修正可能な `Blocker` / `Major`** がある場合 → 実装サブエージェント（対象Taskの担当サブエージェントへ継続指示、または新規起動）に指摘事項を渡して修正し、検証コマンドを再実行して全グリーンを確認する（`Minor` は過剰修正を防ぐためコード変更せず、最終報告での共有のみに留める。再修正に伴う追加のレビューループは行わない）。
   - 再検証が3ストライクで通らない場合 → **サーキットブレーカー発動（即停止）**。
 
-#### 2-4. JIT同期 & ADO Task 状態更新
+#### 2-4. JIT同期 & Task単位の自動コミット（親オーケストレーターが実行）
 
 - 実装・検証・レビュー修正が確定した直後、対象Taskの「仕様ドキュメント同期対象 (JIT Sync)」と確定したコード実態に基づき、`docs/spec/` 本体（および必要に応じて `CONTEXT.md` 等）を更新する（対象がない場合はスキップ）。
-- ADO MCP の `wit_work_item_write` ツールを使用して、対象 Task の `System.State` を `Done`（またはプロジェクトの完了状態）に更新する。
-
-#### 2-5. Task単位の自動コミット（親オーケストレーターが実行）
-
 - 親オーケストレーター自身が `git status --porcelain` と `git diff --stat` を確認し、対象Taskに関係のないファイルや機密情報（`.env` 等）が含まれていないことを検証する。
 - `sddd-commit` のルール（Conventional Commits 1.0.0・日本語記述・全行100文字以内・`commitlint` 準拠）に従い、対象ADO Task ID（および親ID）と変更の背景・要点が分かるコミットメッセージを作成する。
 - 対象Taskの変更ファイル（コード・テスト・更新した `docs/spec/` 等）を `git add` でステージングし、`git commit` を実行する。
 - コミットフック（`commitlint` / `lint-staged` 等）でエラーになった場合は原因を修正して再試行する（最大3回、超えたらサーキットブレーカー発動）。
-- コミット成功後、進捗（完了したTaskとコミットハッシュ）を簡潔に記録し、次のTaskへ進む。
+
+#### 2-5. ADO Task 状態更新
+
+- 2-4 の自動コミットが成功したら、ADO MCP の `wit_work_item_write` ツールを使用して、対象 Task の `System.State` を `Done`（またはプロジェクトの完了状態）に更新する。
+- 万一 ADO API の更新に失敗した場合は、**コミットは既に確定しているためロールバック（`git reset` 等）は行わず**、コミット済みであることと ADO Task の `Done` 更新失敗をユーザーに報告して停止（またはリトライ案内）する。
+- 状態更新成功後、進捗（完了したTaskとコミットハッシュ）を簡潔に記録し、次のTaskへ進む。
 
 ---
 
