@@ -4,3 +4,4 @@
 - `sddd-refinement` ⇔ `sddd-refinement-ado`
 - `sddd-spec` ⇔ `sddd-spec-ado`
 - `sddd-implement` ⇔ `sddd-implement-ado`
+- `sddd-implement-step` ⇔ `sddd-implement-step-ado`

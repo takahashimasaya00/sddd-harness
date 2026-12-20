@@ -7,5 +7,7 @@
 - `docs/design/`: UI/UX思想、デザイントークン
 
 # Git操作に関するガードレール
-- 以下のSkillを使用してタスクを実行している最中は、いかなるファイルに対してもGitへの書き込み操作（`git add`, `commit`, `push` 等）を行わないこと。
+- 原則として、以下のSkillを使用してタスクを実行している最中は、いかなるファイルに対してもGitへの書き込み操作（`git add`, `commit`, `push` 等）を行わないこと。
   - `sddd-*` (sdddから始まる全てのSkill)
+- **例外（自動コミット許可）**: `sddd-implement` および `sddd-implement-ado` においては、スキル内で定められた事前チェック（作業ツリーがクリーンであること・`main`/`master` 等の保護ブランチでないこと）とユーザーへの着手前確認を完了した後に限り、**Task完了単位の `git add` および `git commit` のみ**を許可する。
+- 上記例外を含め、`git push`・`git rebase`・`git reset --hard`・`git checkout --` 等のリモート操作・履歴改変・破壊的Git操作はいかなる `sddd-*` Skill でも全面禁止とする。

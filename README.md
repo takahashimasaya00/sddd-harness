@@ -28,7 +28,8 @@ flowchart LR
     end
 
     subgraph Main ["日常の開発サイクル（ローカル / ADO）"]
-        Refine["sddd-refinement / -ado<br/>要件定義"] --> Spec["sddd-spec / -ado<br/>設計・Task化"] --> Impl["sddd-implement / -ado<br/>実装・JIT同期"]
+        Refine["sddd-refinement / -ado<br/>要件定義"] --> Spec["sddd-spec / -ado<br/>設計・Task化"] --> Impl["sddd-implement / -ado<br/>PBI一括自律実装・自動コミット"]
+        Spec -.->|"難関Taskの慎重実装"| ImplStep["sddd-implement-step / -ado<br/>1 Taskずつ計画承認・手動コミット"]
     end
 
     Setup --> Main
@@ -60,12 +61,19 @@ Refinement が完了した PBI や Bug をもとに、**アーキテクチャ・
 - **`sddd-spec`**: 親ファイル（`pbi.md` / `bug.md`）への設計サマリー追記と、同フォルダへの `task-XX-*.md` 書き出しを行う（ローカル完結版）。
 - **`sddd-spec-ado`**: Azure DevOps の親ワークアイテム更新と、子 Task ワークアイテムの一括起票を行う（ADO連携版）。
 
-### 💻 sddd-implement / sddd-implement-ado
+### 🚀 sddd-implement / sddd-implement-ado
 
-作成された子 Task と親アイテム（要件・受入基準・技術設計サマリー）をもとに、**「実装計画の立案 → ユーザーの承認（LGTM） → 実装 → テスト・静的解析 → コードレビュー・自己修正 → 仕様書のJIT同期・完了更新」**という安全なサイクルで実装を進めるスキル。
-コードを書く前に必ず人間が理解しやすい日本語で実装計画を提示して承認を得るため、意図しない変更を防げる。実装とテストが完了した直後に、変更内容を `docs/spec/` へ自動で反映（JIT同期）する。
-- **`sddd-implement`**: `docs/backlog/` の Task ファイルに基づき実装し、完了時にフロントマターの `status` を `done` へ更新する（ローカル完結版）。
-- **`sddd-implement-ado`**: Azure DevOps の Task に基づき実装し、完了時に ADO の State を `Done` へ更新する（ADO連携版）。
+親アイテム（PBI / Bug）に紐づく未完了の子 Task 群を、**「着手前の1回確認（対象Task一覧・作業ブランチ・クリーン状態チェック）→ Task単位のサブエージェント委譲による自律実装（計画自動承認）→ テスト・静的解析 → 独立2パスコードレビュー・自己修正 → 仕様書のJIT同期・Task完了更新 → Taskごとの自動コミット」**のサイクルで一括完走させるオーケストレータースキル。
+Task ごとにサブエージェントへ委譲することでコンテキスト肥大化を防ぎ、3ストライクルール（テスト・ビルド修正の連続失敗）や人間判断が必要な `Blocker` 検出時はコミットせず即停止するサーキットブレーカーを備える（`git push` や履歴改変は全面禁止）。
+- **`sddd-implement`**: `docs/backlog/` の親アイテム（`pbi.md` / `bug.md`）配下の未完了 Task を一括実行し、完了時に各 Task および親の `status` を `done` へ更新する（ローカル完結版）。
+- **`sddd-implement-ado`**: Azure DevOps の親ワークアイテム配下の未完了子 Task を一括実行し、完了時に各 ADO Task の State を `Done` へ更新する（ADO連携版）。
+
+### 💻 sddd-implement-step / sddd-implement-step-ado
+
+個別の単一 Task と親アイテム（要件・受入基準・技術設計サマリー）をもとに、**「実装計画の立案 → ユーザーの承認（LGTM） → 実装 → テスト・静的解析 → 独立2パスコードレビュー・自己修正 → 仕様書のJIT同期・完了更新」**という慎重なサイクルで 1 Task ずつ実装を進めるスキル（Git書き込み操作は一切行わない）。
+複雑な仕様や難関ステップで人間と実装計画をすり合わせてから進めたい場合や、手動コミット運用を行いたい場合に選択する。
+- **`sddd-implement-step`**: `docs/backlog/` の単一 Task ファイルに基づき実装し、完了時にフロントマターの `status` を `done` へ更新する（ローカル完結版）。
+- **`sddd-implement-step-ado`**: Azure DevOps の単一 Task に基づき実装し、完了時に ADO の State を `Done` へ更新する（ADO連携版）。
 
 ### 🔄 sddd-sync
 
@@ -158,7 +166,8 @@ flowchart TD
 | **`sddd-design-concept`** | **上級** 👑 | 低（初期/改修時） | 抽象的な世界観・UX思想を対話（Grilling）で引き出し、破綻のないトークン体系に落とし込む高度な推論力が必要。 |
 | **`sddd-refinement`** / **`sddd-refinement-ado`** | **上級** 👑 | 中（PBIごと） | ユーザーの暗黙の前提を崩す「鋭い推論ツリー（Grilling）」と「筋の良い推奨解」の提示が命。ここで妥協すると手戻りコストが激増する。 |
 | **`sddd-spec`** / **`sddd-spec-ado`** | **上級** 👑 | 中（PBIごと） | **Planの中核！** 既存仕様・ADR・デザインを横断統合し、「下級モデルが迷わず実装できる精密なロードマップ」を作る。ここを上級にするからこそ下流で節約できる。 |
-| **`sddd-implement`** / **`sddd-implement-ado`** | **下級** ⚡ | **極高（日常）** | **最大のトークン削減ポイント！** Task に目的・ファイル・参照仕様・テストコマンドが明記されているため、下級モデルのコード生成＋テスト自己修復で十分回る。 |
+| **`sddd-implement`** / **`sddd-implement-ado`** | **下級〜中級** ⚡ | **極高（日常）** | **最大のトークン＆手間削減ポイント！** PBI配下の未完了Taskをサブエージェント委譲で自動実装・自動コミット。独立レビューのみ上位モデル（`pro` 等）を使うと高品質と低コストを両立できる。 |
+| **`sddd-implement-step`** / **`sddd-implement-step-ado`** | **下級** ⚡ | 中（難関Task） | 複雑な設計確認が必要な単一Taskを、計画承認（LGTM）を挟んで慎重に進める場合に使用。Taskに目的・ファイル・参照仕様・テストコマンドが明記されているため下級モデルでも十分回る。 |
 | **`sddd-sync`** | **下級〜中級** ⚡ | 高（日常） | Git diffから変更箇所（型・API・画面）を抽出し、既存ドキュメントのフォーマットにマッピングして追記する定型作業が主。下級モデルで十分こなせる。 |
 | **`sddd-commit`** | **下級** ⚡ | **極高（日常）** | Git diffと `commitlint` 規約から日本語Conventional Commit案を生成する軽量タスク。下級モデルで高速・低コストに回る。 |
 
@@ -177,9 +186,9 @@ flowchart TD
 > `sddd-implement-ado` で下級モデルがテストエラーやコンパイルエラーを解決できず、**2〜3往復ループしたら即座に上級モデルに切り替える**こと。
 > 下級モデルの泥沼デバッグは最もトークンを無駄遣いするため、「詰まったら即上級」が鉄則です。
 
-### 🔍 4. `sddd-implement-ado` 内部での Plan/Implement モデル分割戦略
+### 🔍 4. `sddd-implement-step-ado` 内部での Plan/Implement モデル分割戦略
 
-`sddd-implement-ado` はスキル内部が **Plan（計画・承認）** と **Implement（実装・検証）** に分かれている。ここをモデル分割すべきかの判断基準。
+`sddd-implement-step-ado` はスキル内部が **Plan（計画・承認）** と **Implement（実装・検証）** に分かれている。難関タスクで慎重に進める際にここをモデル分割すべきかの判断基準。
 
 ```mermaid
 flowchart TD
