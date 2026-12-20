@@ -68,7 +68,7 @@ Azure DevOps MCP (`azure-devops`) を利用して Work Item の取得・更新�
 | :--- | :--- | :--- |
 | **Feature** | 概要・価値・スコープ<br/>受入基準・KPI<br/>履歴コメント | `/fields/System.Description`<br/>`/fields/Microsoft.VSTS.Common.AcceptanceCriteria`<br/>`/fields/System.History` |
 | **PBI / Story** | ユーザーストーリー・背景<br/>受入基準 (Given-When-Then等)<br/>履歴コメント | `/fields/System.Description`<br/>`/fields/Microsoft.VSTS.Common.AcceptanceCriteria`<br/>`/fields/System.History` |
-| **Bug** | 再現手順・期待される振る舞い<br/>修正検証の受入基準<br/>履歴コメント | `/fields/Microsoft.VSTS.TCM.ReproSteps` (または `System.Description`)<br/>`/fields/Microsoft.VSTS.Common.AcceptanceCriteria`<br/>`/fields/System.History` |
+| **Bug** | 背景・影響度と4点セット（Environment / Steps to Reproduce / Expected / Actual）<br/>修正検証の受入基準（Given / When / Then・リグレッション）<br/>履歴コメント | `/fields/Microsoft.VSTS.TCM.ReproSteps` (または `System.Description`)<br/>`/fields/Microsoft.VSTS.Common.AcceptanceCriteria`<br/>`/fields/System.History` |
 
 ---
 
