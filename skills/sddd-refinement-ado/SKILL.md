@@ -23,7 +23,7 @@ Azure DevOpsで管理されているアイテム（Feature, PBI / User Story, Bu
   - クラス設計、関数・変数名、物理DBスキーマ、特定APIの内部ロジックなど。これらはスプリント中に開発者がタスク化する領域のため、本スキルでは扱わない。
 - **ユーザー承認駆動のADO反映 (Human-in-the-Loop)**:
   - 要件や受入基準を精緻化した後、**Azure DevOps（アイテム更新・画像添付・子PBI起票）へ反映する前に、必ず更新内容のプレビューを提示してユーザーから明示的な承諾（LGTM）を得る**。
-  - ユーザーからの明示的な承諾を得るまで、勝手にADOの更新・作成・添付ツール（`wit_work_item_write`, `wit_work_item_attachment_upload`, `wit_work_item_attachment_link`）を実行してはならない。
+  - ユーザーからの明示的な承諾を得るまで、勝手にADOの更新・作成・添付操作（`wit_work_item_write`, `wit_work_item_attachment_link`, `wit_work_item_attachment_upload`, または Azure DevOps REST API による画像アップロード等）を実行してはならない。
 - 詳細は [scrum-guidelines.md](./references/scrum-guidelines.md) を参照。
 
 ---
@@ -193,11 +193,11 @@ AIモデル間の表記揺れを防ぐため、ユーザーストーリーおよ
 詳細なパラメータ仕様は [ado-field-mappings.md](./references/ado-field-mappings.md) を参照。
 
 #### 1. イメージ画像のアップロード・紐づけ（画像を生成した場合のみ）
-ビジュアル補足として画像を生成した場合は、Work Item 本文を更新する前に以下の手順で Azure DevOps へアップロードし、埋め込み用 URL を取得する（詳細は [ado-field-mappings.md](./references/ado-field-mappings.md) を参照）：
-1. 必要に応じて画像を軽量化（解像度・ファイルサイズ圧縮）し、Base64 エンコードする。
-2. `wit_work_item_attachment_upload` でアップロードし、返却された `attachmentUrl` を取得する。
-3. `wit_work_item_attachment_link` で対象 Work Item に添付ファイルとして紐づける。
-4. 取得した `attachmentUrl` を `System.Description` 内に埋め込む（Markdown 形式の場合は `![画面イメージ](<attachmentUrl>)`、HTML 形式の場合は `<img src="<attachmentUrl>" alt="画面イメージ">`）。
+ビジュアル補足として画像を生成した場合は、Work Item 本文を更新する前に以下の手順で Azure DevOps へアップロードし、埋め込み用 URL を取得する（コマンド例・トラブルシュート詳細は [ado-field-mappings.md](./references/ado-field-mappings.md) を参照）：
+1. **バイナリ直接アップロード（推奨）**: MCP の `wit_work_item_attachment_upload` は長い Base64 文字列をツール引数で渡すため途中でデータ欠損・破損が起きやすい。原則として **`az account get-access-token`（Azure DevOps サービスの Microsoft 公式公開固定リソース ID `499b84ac-1321-427f-aa17-267ca6975798` ※全環境共通、MSA やマルチテナント環境では必要に応じて `--tenant` 指定）＋ `curl.exe --data-binary`（macOS/Linux は `curl`）** で Azure DevOps Attachments REST API へバイナリのまま無劣化アップロードし、レスポンス JSON の `url`（`attachmentUrl`）を取得する。
+   - ※ `az` CLI が利用できない環境でかつ軽量画像の場合のみ `wit_work_item_attachment_upload` にフォールバックする（大きい画像は無理に Base64 送信せず、ユーザーに手動添付を依頼する）。
+2. `wit_work_item_attachment_link` で対象 Work Item に添付ファイルとして紐づける。
+3. 取得した `attachmentUrl` を `System.Description` 内に埋め込む（Markdown 形式の場合は `![画面イメージ](<attachmentUrl>)`、HTML 形式の場合は `<img src="<attachmentUrl>" alt="画面イメージ">`）。
 
 #### 2. 対象アイテムの更新
 `wit_work_item_write` を呼び出し、最新の要件・受入基準で上書き更新し、ディスカッション（`System.History`）にAI Refinementの実施記録を残す。

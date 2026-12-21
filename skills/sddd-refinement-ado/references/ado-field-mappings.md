@@ -108,19 +108,60 @@ FeatureのGrillingによって複数のPBIに分解された場合、`action: "a
 > [!NOTE]
 > Azure DevOps の Work Item 本文は Wiki と異なり **Mermaid 記法を自動描画しない**ため、シーケンス図等を視覚的に表示したい場合は PNG 等の画像に変換してから以下の手順で埋め込みます。
 
-### Step A: 画像のアップロード (`wit_work_item_attachment_upload`)
-画像ファイルを Base64 エンコードしてアップロードし、返却される `attachmentUrl` を取得します。
+### Step A: 画像のアップロード（原則: Azure CLI + `curl` によるバイナリ直接アップロード）
+
+> [!WARNING]
+> MCP の `wit_work_item_attachment_upload` は画像データを Base64 文字列としてツール引数に展開する仕様のため、数十 KB を超える画像では LLM の出力途中で**データ欠損（画像破損）**やコンテキスト圧迫が発生しやすい。
+> 原則として MCP のアップロードツールは使わず、以下の **Azure CLI (`az`) + `curl` によるバイナリ直接アップロード** で無劣化アップロードを行うこと。
+
+#### 推奨方法: `az account get-access-token` + `curl.exe --data-binary`
+
+1. Step 1 で取得した Work Item の URL 等から `{organization}` と `{project}` を特定する。
+2. Azure DevOps サービス全体を指す Microsoft 公式の公開固定リソース ID（全環境・全テナント共通: `499b84ac-1321-427f-aa17-267ca6975798`）を指定してアクセストークンを取得し、Attachments REST API へバイナリ送信する。
+
+**Windows (PowerShell) の例**（※ PowerShell の `curl` は `Invoke-WebRequest` のエイリアスのため、必ず **`curl.exe`** を明示する）:
+
+```powershell
+# 1. Azure DevOps 用アクセストークンを取得（トークン値はチャットに出力しないこと）
+# ※ 499b84ac-1321-427f-aa17-267ca6975798 は Azure DevOps サービスの Microsoft 公式公開固定 ID（全環境共通）
+$token = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
+
+# ※ 個人アカウント（MSA）やマルチテナント環境で 401 や HTML（サインイン画面）が返る場合は、
+#    対象組織に紐づくテナント ID を指定して再取得する:
+# $token = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --tenant <TenantId> --query accessToken -o tsv
+
+# 2. バイナリのまま無劣化アップロード
+$org = "<Organization>"
+$project = "<ProjectName>"
+$fileName = "ui-mockup.png" # 英数字・ハイフン推奨（スペースや日本語がある場合はURLエンコード）
+$filePath = "<ローカル画像ファイルパス>"
+
+$response = curl.exe -sS -X POST `
+  -H "Authorization: Bearer $token" `
+  -H "Content-Type: application/octet-stream" `
+  --data-binary "@$filePath" `
+  "https://dev.azure.com/$org/$project/_apis/wit/attachments?fileName=$fileName&api-version=7.1"
+
+# 3. レスポンス JSON から attachmentUrl を抽出
+($response | ConvertFrom-Json).url
+```
+
+> [!TIP]
+> - **macOS / Linux**: `curl.exe` を `curl` に読み替えて実行する。
+> - **MSA / マルチテナント環境での認証エラー時**: `az account tenant list` 等で対象 ADO 組織に紐づくテナント ID を確認し、`--tenant <TenantId>` を付与する。
+> - **レスポンス確認**: 成功すると `{"id": "...", "url": "https://dev.azure.com/.../_apis/wit/attachments/..."}` が返る。この `url` を Step B・Step C の `attachmentUrl` として使用する。
+> - **セキュリティ**: 取得した `$token` の中身を標準出力やチャットに表示しないこと。
+
+#### フォールバック: `wit_work_item_attachment_upload`（`az` CLI が使えない環境かつ軽量画像のみ）
+`az` CLI が利用できない・認証できない環境で、かつ極めて軽量な画像を送る場合のみ使用する。大きい画像を無理に Base64 送信すると破損しやすいため、その場合は生成したローカル画像をユーザーに提示して手動添付を依頼すること。
 
 ```json
 {
   "project": "<ProjectName>",
   "fileName": "ui-mockup.png",
-  "content": "<Base64エンコードした画像データ>"
+  "content": "<事前圧縮したBase64エンコード画像データ>"
 }
 ```
-
-> [!TIP]
-> Base64 文字列が大きすぎるとコンテキスト圧迫やサイズ上限の原因になるため、必要に応じて事前にリサイズ・圧縮して軽量化してからエンコードすること。
 
 ### Step B: Work Item への添付リンク紐づけ (`wit_work_item_attachment_link`)
 取得した `attachmentUrl` を対象 Work Item の Attachments タブにも紐づけます。
