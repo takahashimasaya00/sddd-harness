@@ -5,3 +5,4 @@
 - `sddd-spec` ⇔ `sddd-spec-ado`
 - `sddd-implement` ⇔ `sddd-implement-ado`
 - `sddd-implement-step` ⇔ `sddd-implement-step-ado`
+- `sddd-code-review` ⇔ `sddd-code-review-ado`
