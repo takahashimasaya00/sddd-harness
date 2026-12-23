@@ -23,8 +23,9 @@ AIにいきなりコードを書かせると、「背景や全体設計を知ら
 flowchart LR
     subgraph Setup ["初期構築・基盤"]
         direction TB
-        Init["sddd-init-docs<br/>仕様・ADR初期生成"]
-        Design["sddd-design-concept<br/>デザイン定義"]
+        Bootstrap["sddd-bootstrap / -ado<br/>新規アプリ立ち上げ（0→1）"]
+        Init["sddd-init-docs<br/>既存コードから仕様・ADR生成"]
+        Design["sddd-design-concept<br/>デザイン定義（任意・後追い可）"]
     end
 
     subgraph Main ["日常の開発サイクル（ローカル / ADO）"]
@@ -38,6 +39,13 @@ flowchart LR
     Main -.->|"変更差分"| Commit["sddd-commit-msg<br/>コミット案作成"]
     Main -.->|"共通レビュー基準 / 第三者PR"| Review["sddd-code-review / -ado<br/>独立2パスコードレビュー"]
 ```
+
+### 🌱 sddd-bootstrap / sddd-bootstrap-ado
+
+ゼロから新規アプリケーション・新規プロジェクト（グリーンフィールド / 0→1）を立ち上げるときに、**最初の一歩として実行する新規基盤構築スキル**（既存コード向けの `sddd-init-docs` と対をなす起点スキル）。
+プロダクト企画・MVPスコープ整理・技術スタック選定を対話（Grilling）で合意形成したうえで、初期の `docs/adr/0001-technology-stack.md` と Phantom Spec を防ぐ最小ベースラインの `docs/spec/` を生成し、**即座に `sddd-implement` / `sddd-implement-ado` で足場構築（Walking Skeleton）を実行できるセットアップ PBI ＋ 子Task 群**および MVP 機能の初期ドラフトを作成する（本スキル自体はコード生成や Git 操作を行わず、Web UI を持つアプリでは後続アクションとして `sddd-design-concept` の実行を案内する）。
+- **`sddd-bootstrap`**: セットアップ PBI・子Task・MVP ドラフトをリポジトリ内の `docs/backlog/` に書き出す（ローカル完結版）。
+- **`sddd-bootstrap-ado`**: セットアップ PBI・子Task・MVP ドラフトを Azure DevOps 上に一括起票する（ADO連携版）。
 
 ### 🏗️ sddd-init-docs
 
@@ -157,7 +165,8 @@ my-project.code-workspace
 ```mermaid
 flowchart TD
     subgraph UpperTier ["👑 上級モデル（High-tier）領域：思考・設計・意思決定"]
-        Init["sddd-init-docs<br/>（プロジェクト初期の1回のみ・全体俯瞰）"]
+        Bootstrap["sddd-bootstrap / -ado<br/>（新規立ち上げの1回のみ・企画＆技術選定）"]
+        Init["sddd-init-docs<br/>（既存導入初期の1回のみ・全体俯瞰）"]
         Concept["sddd-design-concept<br/>（UI/UX・デザイントークン策定）"]
         Refine["sddd-refinement-ado<br/>（要件深掘り・Grilling・受入基準）"]
         Spec["sddd-spec-ado<br/>（アーキテクチャ・詳細仕様・ADO Task作成）"]
@@ -168,6 +177,8 @@ flowchart TD
         Sync["sddd-sync<br/>（コード変更から仕様書への逆同期）"]
     end
 
+    Bootstrap --> Concept
+    Bootstrap -->|セットアップ Task 起票| Implement
     Init --> Concept
     Concept --> Spec
     Refine --> Spec
@@ -180,6 +191,7 @@ flowchart TD
 
 | スキル名 | 推奨モデル | 頻度 | トークン節約の視点と理由 |
 | :--- | :---: | :---: | :--- |
+| **`sddd-bootstrap`** / **`sddd-bootstrap-ado`** | **上級** 👑 | 極低（新規立ち上げ1回） | 0→1 のプロダクト企画・MVP分割・技術選定トレードオフ判断と、下級モデルが迷わず足場構築できるセットアップ Task 設計に高い推論力が必要。 |
 | **`sddd-init-docs`** | **上級** 👑 | 極低（初回1回） | コード全体を俯瞰して「適切な抽象度の仕様書」へ落とし込む高い要約力が必要。**1度きりの実行**なのでケチらず上級で高品質な土台を作るのが吉。 |
 | **`sddd-design-concept`** | **上級** 👑 | 低（初期/改修時） | 抽象的な世界観・UX思想を対話（Grilling）で引き出し、破綻のないトークン体系に落とし込む高度な推論力が必要。 |
 | **`sddd-refinement`** / **`sddd-refinement-ado`** | **上級** 👑 | 中（PBIごと） | ユーザーの暗黙の前提を崩す「鋭い推論ツリー（Grilling）」と「筋の良い推奨解」の提示が命。ここで妥協すると手戻りコストが激増する。 |
