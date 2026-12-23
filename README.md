@@ -33,6 +33,7 @@ flowchart LR
     end
 
     Setup --> Main
+    Audit["sddd-refactor-audit / -ado<br/>定期コード診断・負債PBI起票"] -.->|"選択したリファクタPBI"| Spec
     Sync["sddd-sync<br/>先行コードの逆同期"] -.->|"仕様書を更新"| Main
     Main -.->|"変更差分"| Commit["sddd-commit<br/>コミット案作成"]
     Main -.->|"共通レビュー基準 / 第三者PR"| Review["sddd-code-review / -ado<br/>独立2パスコードレビュー"]
@@ -82,6 +83,13 @@ Task ごとにサブエージェントへ委譲することでコンテキスト
 単独起動時はレビュー実施前に「レビュイー向けコメント案の作成有無」を確認し、コアレビュー基準（観点）ごとに分類したレポートを出力する（長文時はコンテキスト保護のため Markdown ファイルへ出力）。
 - **`sddd-code-review`**: ローカルのブランチ差分・コミット範囲・未コミット差分・指定ファイルを対象とした汎用レビュー＆共通コア基準（ローカル完結版）。
 - **`sddd-code-review-ado`**: Azure DevOps の Pull Request を対象に、PR 差分・紐づくワークアイテム・既存スレッドを自動収集してレビューし、**ユーザーが明示承認した指摘のみ** ADO PR へインラインコメント投稿できる（ADO連携版）。
+
+### 🩺 sddd-refactor-audit / sddd-refactor-audit-ado
+
+既存コードベースと仕様ドキュメント（`docs/spec/`, `docs/adr/`, `docs/design/`）を横断調査し、**保守性・構造品質の6観点（重複ロジック・肥大化/責務過多・デッドコード・パターンの揺れ・設計ドリフト・テスト安全網の穴）**から技術的負債を洗い出す定期診断スキル（ソースコード自体は変更しない）。
+発見した負債を「効果 × リスク/規模」の優先度付きレポートとして提示し、**ユーザーが選択・承認した項目のみ**を、コード詳細（How）を省いた「人間が優先度判断できる Why/What 形式」のリファクタリング PBI として起票する（詳細設計・段階的リファクタ実行は後続の `sddd-spec` → `sddd-implement` に委ねる）。
+- **`sddd-refactor-audit`**: `docs/backlog/` の未完了アイテムとの重複を確認したうえで、承認項目を `docs/backlog/###-refactor-<slug>/pbi.md`（`status: ready`）として書き出す（ローカル完結版）。
+- **`sddd-refactor-audit-ado`**: Azure DevOps 上の未完了 PBI との重複を確認したうえで、承認項目を `Product Backlog Item`（`refactoring; tech-debt` タグ付与、親 Feature 紐づけ任意）として起票する（ADO連携版）。
 
 ### 🔄 sddd-sync
 
@@ -177,6 +185,7 @@ flowchart TD
 | **`sddd-implement`** / **`sddd-implement-ado`** | **下級〜中級** ⚡ | **極高（日常）** | **最大のトークン＆手間削減ポイント！** PBI配下の未完了Taskをサブエージェント委譲で自動実装・自動コミット。独立レビューのみ上位モデル（`pro` 等）を使うと高品質と低コストを両立できる。 |
 | **`sddd-implement-step`** / **`sddd-implement-step-ado`** | **下級** ⚡ | 中（難関Task） | 複雑な設計確認が必要な単一Taskを、計画承認（LGTM）を挟んで慎重に進める場合に使用。Taskに目的・ファイル・参照仕様・テストコマンドが明記されているため下級モデルでも十分回る。 |
 | **`sddd-code-review`** / **`sddd-code-review-ado`** | **上級** 👑 | 高（PR/実装ごと） | マクロ設計の破綻・境界値・セキュリティ欠陥を反証視点で見抜く高度な推論力が必要。`sddd-implement*` からの独立レビュー委譲時も上級モデルを推奨。 |
+| **`sddd-refactor-audit`** / **`sddd-refactor-audit-ado`** | **上級** 👑 | 低〜中（定期） | コードベース全体と `docs/` を横断俯瞰して本質的な構造負債を見極め、人間が優先度判断できる Why/What の言葉へ翻訳する高い抽象化力が必要。 |
 | **`sddd-sync`** | **下級〜中級** ⚡ | 高（日常） | Git diffから変更箇所（型・API・画面）を抽出し、既存ドキュメントのフォーマットにマッピングして追記する定型作業が主。下級モデルで十分こなせる。 |
 | **`sddd-commit`** | **下級** ⚡ | **極高（日常）** | Git diffと `commitlint` 規約から日本語Conventional Commit案を生成する軽量タスク。下級モデルで高速・低コストに回る。 |
 
