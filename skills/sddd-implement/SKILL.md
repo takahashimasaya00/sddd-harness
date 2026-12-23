@@ -4,7 +4,7 @@ description: >-
   Autonomously implement all remaining local Task Markdown files (docs/backlog/*/task-XX-*.md) under a parent backlog item (pbi.md or bug.md) created by sddd-spec.
   Performs a single upfront confirmation (target tasks, execution order, clean git working tree, non-main feature branch), then delegates each Task to an isolated subagent
   with auto-approved planning, runs verification commands, executes independent 2-pass adversarial code review, syncs docs/spec/ (JIT Sync), updates Task frontmatter status to done,
-  and auto-commits per Task following sddd-commit conventions (without pushing or modifying history). Stops immediately on circuit-breaker conditions (3-strike failure or Blocker requiring human judgment).
+  and auto-commits per Task following sddd-commit-msg conventions (without pushing or modifying history). Stops immediately on circuit-breaker conditions (3-strike failure or Blocker requiring human judgment).
   Always trigger this skill whenever the user asks to implement a local PBI/Bug and its child tasks in batch, auto-implement local tasks, or mentions 'sddd-implement'.
 ---
 
@@ -23,7 +23,7 @@ description: >-
    - 承認後は、各Task個別の実装計画確認（`sddd-implement-step` の Step 1〜2 相当）を自動承認としてスキップし、全Task完了（またはサーキットブレーカー発動）まで自律的に進める。
 2. **安全なGit自動コミット (Safe Auto-Commit Guardrail)**:
    - 着手前に、対象リポジトリの作業ツリーがクリーン（未コミット変更なし）であること、および保護ブランチ（`main`, `master` 等）ではなく作業ブランチ上にあることを必ず確認する。条件を満たさない場合は開始しない。
-   - 許可されるGit書き込み操作は **各Task完了時の `git add` および `git commit` のみ** とする。コミットメッセージは `sddd-commit` の規約（日本語 Conventional Commits・全行100文字以内・`commitlint` 準拠）に従う。
+   - 許可されるGit書き込み操作は **各Task完了時の `git add` および `git commit` のみ** とする。コミットメッセージは `sddd-commit-msg` の規約（日本語 Conventional Commits・全行100文字以内・`commitlint` 準拠）に従う。
    - **`git push`, `git rebase`, `git reset --hard`, `git checkout --` 等のリモート操作・履歴改変・破壊的Git操作は一切禁止する。**
 3. **Task単位のサブエージェント委譲によるコンテキスト分離 (Subagent Delegation per Task)**:
    - 複数Taskを単一コンテキストで連続実装することによるコンテキスト肥大化・品質劣化を防ぐため、親オーケストレーターは全体進行・事前チェック・Task間引き継ぎ・自動コミット・最終確認に専念する。
@@ -118,7 +118,7 @@ description: >-
 #### 2-5. Task単位の自動コミット（親オーケストレーターが実行）
 
 - 親オーケストレーター自身が `git status --porcelain` と `git diff --stat` を確認し、対象Taskに関係のないファイルや機密情報（`.env` 等）が含まれていないことを検証する。
-- `sddd-commit` のルール（Conventional Commits 1.0.0・日本語記述・全行100文字以内・`commitlint` 準拠）に従い、対象Task IDおよび変更の背景・要点が分かるコミットメッセージを作成する。
+- `sddd-commit-msg` のルール（Conventional Commits 1.0.0・日本語記述・全行100文字以内・`commitlint` 準拠）に従い、対象Task IDおよび変更の背景・要点が分かるコミットメッセージを作成する。
 - 対象Taskの変更ファイル（コード・テスト・更新した `docs/spec/`・更新した `docs/backlog/` ファイル）を `git add` でステージングし、`git commit` を実行する。
 - コミットフック（`commitlint` / `lint-staged` 等）でエラーになった場合は原因を修正して再試行する（最大3回、超えたらサーキットブレーカー発動）。
 - コミット成功後、進捗（完了したTaskとコミットハッシュ）を簡潔に記録し、次のTaskへ進む。

@@ -35,7 +35,7 @@ flowchart LR
     Setup --> Main
     Audit["sddd-refactor-audit / -ado<br/>定期コード診断・負債PBI起票"] -.->|"選択したリファクタPBI"| Spec
     Sync["sddd-sync<br/>先行コードの逆同期"] -.->|"仕様書を更新"| Main
-    Main -.->|"変更差分"| Commit["sddd-commit<br/>コミット案作成"]
+    Main -.->|"変更差分"| Commit["sddd-commit-msg<br/>コミット案作成"]
     Main -.->|"共通レビュー基準 / 第三者PR"| Review["sddd-code-review / -ado<br/>独立2パスコードレビュー"]
 ```
 
@@ -96,7 +96,7 @@ Task ごとにサブエージェントへ委譲することでコンテキスト
 プロトタイピングやホットフィックス、ワンショットの実装などによって**コード側を先行して変更したあとに、仕様書（`docs/spec/`）や ADR（`docs/adr/`）へ実態を逆同期（リバース反映）するスキル**。
 Git の差分や変更されたコードを読み取り、新しく増えたデータモデル・API・画面仕様を既存のドキュメント構成に馴染む自然な文章で追記・マージする。重大な技術選定が含まれる場合は ADR の起票も提案するため、ドキュメントが古くなる（ドリフトする）のを防げる。
 
-### 📝 sddd-commit
+### 📝 sddd-commit-msg
 
 `git-commit` スキルをベースに、**現在の変更差分とリポジトリの `commitlint` ルールから日本語の Conventional Commit メッセージ案を生成する提案専用スキル**。
 `sddd-*` 運用の安全ガードレールに従い、`git add` や `git commit` などの書き込み操作は一切行わない。`commitlint` の「1行あたり100文字以内」の制約を守りつつ、変更の背景（Why）・主な内容（What）・影響範囲（Impact）が履歴から読み取れるように、`body` をしっかり記述したメッセージ案を提示する。
@@ -187,7 +187,7 @@ flowchart TD
 | **`sddd-code-review`** / **`sddd-code-review-ado`** | **上級** 👑 | 高（PR/実装ごと） | マクロ設計の破綻・境界値・セキュリティ欠陥を反証視点で見抜く高度な推論力が必要。`sddd-implement*` からの独立レビュー委譲時も上級モデルを推奨。 |
 | **`sddd-refactor-audit`** / **`sddd-refactor-audit-ado`** | **上級** 👑 | 低〜中（定期） | コードベース全体と `docs/` を横断俯瞰して本質的な構造負債を見極め、人間が優先度判断できる Why/What の言葉へ翻訳する高い抽象化力が必要。 |
 | **`sddd-sync`** | **下級〜中級** ⚡ | 高（日常） | Git diffから変更箇所（型・API・画面）を抽出し、既存ドキュメントのフォーマットにマッピングして追記する定型作業が主。下級モデルで十分こなせる。 |
-| **`sddd-commit`** | **下級** ⚡ | **極高（日常）** | Git diffと `commitlint` 規約から日本語Conventional Commit案を生成する軽量タスク。下級モデルで高速・低コストに回る。 |
+| **`sddd-commit-msg`** | **下級** ⚡ | **極高（日常）** | Git diffと `commitlint` 規約から日本語Conventional Commit案を生成する軽量タスク。下級モデルで高速・低コストに回る。 |
 
 ### 💡 3. コスト削減を最大化する運用のコツ
 

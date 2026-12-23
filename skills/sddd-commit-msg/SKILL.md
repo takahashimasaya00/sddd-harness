@@ -1,14 +1,14 @@
 ---
-name: sddd-commit
+name: sddd-commit-msg
 description: >-
   Generate Japanese Conventional Commit messages from Git diffs based on the `git-commit` skill,
   strictly complying with commitlint rules (including 100-character line limits for header, body, and footer).
   Read-only proposal mode without executing `git add` or `git commit`.
   Always trigger this skill whenever the user asks to think of, draft, or suggest a Conventional Commit message
-  in Japanese, asks for a commit message for current changes, or mentions 'sddd-commit'.
+  in Japanese, asks for a commit message for current changes, or mentions 'sddd-commit-msg'.
 ---
 
-# Japanese Conventional Commit Message Generator (`sddd-commit`)
+# Japanese Conventional Commit Message Generator (`sddd-commit-msg`)
 
 `git-commit` スキル（Conventional Commits 1.0.0）をベースに、**日本語でのコミットメッセージ案の生成**および **commitlint 準拠（全行100文字以内）** に特化した薄いラッパースキル。
 
@@ -105,7 +105,7 @@ fix(auth): トークン更新失敗時に無限リトライする不具合を修
 #### 出力例（大きめ・複合的な変更）
 
 ```text
-feat(skills): 日本語Conventional Commit提案スキルsddd-commitを追加
+feat(skills): 日本語Conventional Commit提案スキルsddd-commit-msgを追加
 
 英語ベースのgit-commitでは日本語規約やcommitlintの1行100文字制限への
 対応が手作業になっていたため、専用のラッパースキルを新設した。
