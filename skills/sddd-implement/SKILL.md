@@ -2,7 +2,7 @@
 name: sddd-implement
 description: >-
   Autonomously implement all remaining local Task Markdown files (docs/backlog/*/task-XX-*.md) under a parent backlog item (pbi.md or bug.md) created by sddd-spec.
-  Performs a single upfront confirmation (target tasks, execution order, clean git working tree, non-main feature branch), then delegates each Task to an isolated subagent
+  Performs a single upfront confirmation (target tasks, execution order, clean git working tree, and feature branch confirmation or creation if on a protected branch), then delegates each Task to an isolated subagent
   with auto-approved planning, runs verification commands, executes independent 2-pass adversarial code review, syncs docs/spec/ (JIT Sync), updates Task frontmatter status to done,
   and auto-commits per Task following sddd-commit-msg conventions (without pushing or modifying history). Stops immediately on circuit-breaker conditions (3-strike failure or Blocker requiring human judgment).
   Always trigger this skill whenever the user asks to implement a local PBI/Bug and its child tasks in batch, auto-implement local tasks, or mentions 'sddd-implement'.
@@ -19,11 +19,12 @@ description: >-
 ## 核心原則
 
 1. **着手前の1回承認 (Single Upfront Gate)**:
-   - 実行開始前に「対象親アイテム・未完了Task一覧と実行順・作業ブランチ・作業ツリーがクリーンであること」を提示し、**最初に1回だけ**ユーザーからGOサインを得る。
+   - 実行開始前に「対象親アイテム・未完了Task一覧と実行順・作業ブランチ（保護ブランチ上にいる場合は新規作成するブランチ名案）・作業ツリーがクリーンであること」を提示し、**最初に1回だけ**ユーザーからGOサインを得る。
    - 承認後は、各Task個別の実装計画確認（`sddd-implement-step` の Step 1〜2 相当）を自動承認としてスキップし、全Task完了（またはサーキットブレーカー発動）まで自律的に進める。
 2. **安全なGit自動コミット (Safe Auto-Commit Guardrail)**:
-   - 着手前に、対象リポジトリの作業ツリーがクリーン（未コミット変更なし）であること、および保護ブランチ（`main`, `master` 等）ではなく作業ブランチ上にあることを必ず確認する。条件を満たさない場合は開始しない。
-   - 許可されるGit書き込み操作は **各Task完了時の `git add` および `git commit` のみ** とする。コミットメッセージは `sddd-commit-msg` の規約（日本語 Conventional Commits・全行100文字以内・`commitlint` 準拠）に従う。
+   - 着手前に、対象リポジトリの作業ツリーがクリーン（未コミット変更なし）であることを必ず確認する。未コミット変更が残っている場合は開始しない。
+   - 保護ブランチ（`main`, `master` 等）上にいる場合は、着手前確認で新規作成する作業ブランチ名の承認を得たうえでローカルブランチを作成・切り替えてから実装を開始する（保護ブランチ上での直接コミットは禁止）。
+   - 許可されるGit書き込み操作は **承認後のローカル作業ブランチ新規作成（`git switch -c`）および各Task完了時の `git add`・`git commit` のみ** とする。コミットメッセージは `sddd-commit-msg` の規約（日本語 Conventional Commits・全行100文字以内・`commitlint` 準拠）に従う。
    - **`git push`, `git rebase`, `git reset --hard`, `git checkout --` 等のリモート操作・履歴改変・破壊的Git操作は一切禁止する。**
 3. **Task単位のサブエージェント委譲によるコンテキスト分離 (Subagent Delegation per Task)**:
    - 複数Taskを単一コンテキストで連続実装することによるコンテキスト肥大化・品質劣化を防ぐため、親オーケストレーターは全体進行・事前チェック・Task間引き継ぎ・自動コミット・最終確認に専念する。
@@ -63,24 +64,33 @@ description: >-
 
 3. **Gitガードチェック（必須）**:
    - 対象リポジトリのブランチ名と作業ツリー状態を確認する：
-     - `git branch --show-current`（保護ブランチ `main` / `master` 上でないこと）
      - `git status --porcelain`（未追跡・未コミットの変更が一切ないこと）
-   - 保護ブランチ上にある場合や未コミットの変更が残っている場合は、**実行を開始せず**ユーザーに作業ブランチの作成または変更の退避・コミットを依頼して停止する。
+     - `git branch --show-current`（保護ブランチ `main` / `master` 等の上にあるかどうか）
+   - **未コミットの変更が残っている場合**は、事故防止のため**実行を開始せず**ユーザーに変更の退避・コミットを依頼して停止する（自動ブランチ作成も行わない）。
+   - **作業ツリーがクリーンで、かつ保護ブランチ（`main` / `master` 等）上にいる場合**は、即停止せず新規作成するローカル作業ブランチ名案を用意し、Step 4 の着手前確認に含めてユーザー承認を求める：
+     - デフォルト命名案: PBI は `feature/<親ID>-<slug>`、Bug は `bugfix/<親ID>-<slug>`（例: `docs/backlog/002-login-screen/` なら `feature/002-login-screen` / `bugfix/002-login-screen`）。
+     - 既存のローカルブランチ名（`git branch --list`）と重複しないことを確認し、承認時にユーザーが別名を指定できる旨を添える。
    - リポジトリの `commitlint` 設定（`commitlint.config.*` 等）と直近のコミット履歴（`git log --oneline -5`）を確認し、コミット規約を把握しておく。
 
 4. **着手前確認の提示（1回のみ）**:
    - ユーザーに以下のサマリーを分かりやすい日本語で提示し、GOサイン（「OK」「進めて」等）を求める：
      - 対象の親アイテム（種別・ID・タイトル）
      - 実行予定の未完了 Task 一覧（実行順・ID・タイトル）およびスキップする完了済み Task
-     - 作業ブランチ名と `git status` クリーン確認結果
-     - 実行方針（各Taskの計画確認は自動承認、Taskごとにサブエージェント委譲・独立レビュー・JIT同期・自動コミット、`git push` なし）
+     - 作業ブランチ名と `git status` クリーン確認結果（保護ブランチ上にいる場合は「新規作成・切り替え予定の作業ブランチ名案」を明示し、ブランチ名の変更希望があれば指示できる旨を記載）
+     - 実行方針（承認後に必要ならローカル作業ブランチ作成、各Taskの計画確認は自動承認、Taskごとにサブエージェント委譲・独立レビュー・JIT同期・自動コミット、`git push` なし）
    - ユーザーから承認を得るまで Phase 2 へ進まない。
 
 ---
 
 ### Phase 2: Taskごとの自律実行ループ
 
-承認を得たら、実行リストの先頭から各未完了 Task について以下の **2-1 〜 2-5** を順番に実行する。
+承認を得たら、保護ブランチ上にいた場合はループ開始前に **2-0（作業ブランチ作成）** を実行し、その後実行リストの先頭から各未完了 Task について **2-1 〜 2-5** を順番に実行する。
+
+#### 2-0. 作業ブランチの作成・切り替え（保護ブランチ上にいた場合のみ）
+
+- 承認されたブランチ名でローカル作業ブランチを作成・切り替える：`git switch -c <承認されたブランチ名>`
+- 切り替え後、`git branch --show-current` で保護ブランチ上でないことを確認してから 2-1 へ進む。
+- ブランチ作成に失敗した場合（既存ブランチとの衝突など）は無理に続行せず即時停止してユーザーへ報告する。
 
 #### 2-1. 実装・検証の委譲（実装サブエージェント）
 
