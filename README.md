@@ -138,11 +138,13 @@ my-project.code-workspace
 └── backend-repo/
 ```
 
-## 🔌 依存Skills・MCP
+## 🔌 依存Skills・MCP・CLIツール
 - [grill-with-docs](https://github.com/mattpocock/skills/blob/main/docs/engineering/grill-with-docs.md)
 - [grilling](https://github.com/mattpocock/skills/blob/main/docs/productivity/grilling.md)
 - [git-commit](https://github.com/github/awesome-copilot/blob/main/skills/git-commit/SKILL.md)
-- [Azure DevOps MCP](https://github.com/microsoft/azure-devops-mcp)
+- [Azure DevOps MCP](https://github.com/microsoft/azure-devops-mcp)（ADO連携版スキル使用時）
+- [Azure CLI (`az`)](https://learn.microsoft.com/ja-jp/cli/azure/)（任意・推奨：`sddd-refinement-ado` で図解や画面イメージをワークアイテムへ無劣化アップロードする際に `az account get-access-token` + `curl` で使用。事前 `az login` が必要）
+- [@mermaid-js/mermaid-cli (`mmdc`)](https://github.com/mermaid-js/mermaid-cli)（任意：`sddd-refinement-ado` で業務シーケンス図などの Mermaid 図解をローカルで PNG 画像化したい場合に使用。グローバルインストール `npm install -g @mermaid-js/mermaid-cli` 推奨）
 
 ## 🚀 モデル最適配分戦略
 
