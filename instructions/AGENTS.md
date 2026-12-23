@@ -11,3 +11,10 @@
   - `sddd-*` (sdddから始まる全てのSkill)
 - **例外（自動コミット許可）**: `sddd-implement` および `sddd-implement-ado` においては、スキル内で定められた事前チェック（作業ツリーがクリーンであること・`main`/`master` 等の保護ブランチでないこと）とユーザーへの着手前確認を完了した後に限り、**Task完了単位の `git add` および `git commit` のみ**を許可する。
 - 上記例外を含め、`git push`・`git rebase`・`git reset --hard`・`git checkout --` 等のリモート操作・履歴改変・破壊的Git操作はいかなる `sddd-*` Skill でも全面禁止とする。
+
+# 変更後のコミットメッセージ自動提案
+- ファイルを新規作成・編集したターンの最後には、`sddd-commit-msg` スキルに従ってコミットメッセージ案を提示すること。
+- 対象は**そのターンでAI自身が改訂した範囲のみ**に限定し（他の未コミット差分は含めない）、対象ファイルも簡潔に添えること。
+- 以下の場合は省略すること：
+  - `sddd-implement` / `sddd-implement-ado` 実行中（サブエージェント含む）
+  - `sddd-implement-step` / `sddd-implement-step-ado` 等、スキル自身の手順で既にコミットメッセージ案を提示する場合
