@@ -2,7 +2,7 @@
 name: sddd-refactor
 description: >-
   Diagnose maintainability and structural code smells in a targeted scope (or recent changes) and safely execute behavior-preserving refactoring on the spot without creating PBIs or Tasks.
-  Follows a fast yet safe cycle without Git write operations: inspect docs/ and code (read-only), present prioritized candidates with size guardrails (deferring large architectural debt to sddd-refactor-audit),
+  Follows a fast yet safe cycle without Git write operations: inspect docs/ and code (read-only), present prioritized candidates with size guardrails (deferring large architectural debt to PBI planning via sddd-refinement / sddd-spec),
   obtain user selection and approval, verify baseline tests (adding characterization tests when safety nets are missing), apply small behavior-preserving refactors, run verification commands,
   perform an independent 2-pass review via sddd-code-review (re-verifying after fixes), optionally sync docs/spec/ if module structure changed, and propose a commit message.
   Always trigger this skill whenever the user wants to refactor code directly on the spot, clean up local code smells without PBI overhead, or mentions 'sddd-refactor'.
@@ -15,7 +15,7 @@ PBI や Task を起票するほどではない **小〜中規模のコード掃�
 > [!TIP]
 > **大規模な構造負債との使い分け**:
 > - **小〜中規模・局所的な掃除（目安: 1〜数ファイル / 1テーマ）** → 本スキル **`sddd-refactor`** でその場で安全に片付ける。
-> - **広範囲・大規模なアーキテクチャ整理（複数モジュール横断・計画的な返済が必要）** → **`sddd-refactor-audit` / `sddd-refactor-audit-ado`** で PBI 化し、`sddd-spec` → `sddd-implement` の分割実行フローへ流す。
+> - **広範囲・大規模なアーキテクチャ整理（複数モジュール横断・計画的な返済が必要）** → **`sddd-refinement` / `sddd-refinement-ado`** でリファクタリング PBI を起票し、`sddd-spec` → `sddd-implement` の分割実行フローへ流す。
 
 ---
 
@@ -30,7 +30,7 @@ PBI や Task を起票するほどではない **小〜中規模のコード掃�
    - 変更着手前に既存のテスト・型チェック・Lint が通ること（ベースライン）を確認する。
    - 対象コードにテストがない・極端に薄い場合は、いきなり書き換えずに **「先に現状の挙動を押さえる特性テスト（Characterization Test）を追加する」** か **「今回の対象から外す」** ことをユーザーに提案する。
 4. **規模ガードレール（無理に大きく触らない）**:
-   - 1回の実行で扱うのは **小〜中規模（目安: 1〜数ファイル・1テーマ）** に限定する。広範囲な構造変更や共通基盤の大改造が必要な候補は、本スキルで強行せず `sddd-refactor-audit`（または `-ado`）での PBI 化を推奨する。
+   - 1回の実行で扱うのは **小〜中規模（目安: 1〜数ファイル・1テーマ）** に限定する。広範囲な構造変更や共通基盤の大改造が必要な候補は、本スキルで強行せず通常の PBI 化（`sddd-refinement` → `sddd-spec` → `sddd-implement`）を推奨する。
 5. **SDDD ドキュメント準拠（`docs/spec/`, `docs/adr/`, `docs/design/`）**:
    - AI の主観的な「好み」ではなく、`docs/spec/`, `docs/adr/`, `docs/design/` に定められたアーキテクチャ・命名・デザイン方針を北極星としてリファクタリングする。
 6. **独立レビュー＆再検証・Git 書き込み禁止**:
@@ -64,7 +64,7 @@ PBI や Task を起票するほどではない **小〜中規模のコード掃�
    - [refactor-guidelines.md](./references/refactor-guidelines.md) の **保守性・構造品質の 6 観点**（重複ロジック / 肥大化・責務過多 / デッドコード / パターンの揺れ / 設計ドリフト / テスト安全網の穴）で対象スコープを調査する。
    - 関連テストの有無、利用されているテストランナー・Linter・型チェック・ビルドコマンド（`package.json` 等）も併せて確認する。
 3. **規模の仕分け**:
-   - 検出した候補を **「その場で安全に直せる小〜中規模」** と **「大規模（`sddd-refactor-audit` での PBI 化推奨）」** に仕分ける。
+   - 検出した候補を **「その場で安全に直せる小〜中規模」** と **「大規模（PBI 化・分割実行推奨）」** に仕分ける。
 
 ---
 
@@ -72,7 +72,7 @@ PBI や Task を起票するほどではない **小〜中規模のコード掃�
 
 1. **候補一覧の提示**（具体的なリファクタ指示が最初から確定している場合はスキップしてミニ計画提示へ）：
    - 各候補に通し番号（`#1`, `#2`, ...）を振り、**観点・効果・リスク/規模・テスト安全網・対象ファイル・変更の要点** を分かりやすく提示する。
-   - 大規模候補がある場合は「広範囲のため `sddd-refactor-audit` / `-ado` で PBI 化して進めるのが安全」と明記して別枠に示す。
+   - 大規模候補がある場合は「広範囲のため PBI 化して `sddd-spec` → `sddd-implement` で段階的に進めるのが安全」と明記して別枠に示す。
 2. **実行ミニ計画の確認 & 承認（LGTM）**:
    - ユーザーが選んだ項目について、以下を簡潔に提示して実行承認を得る：
      - **リファクタリングの目的と方針**（何をどう整理するか、外部振る舞いを変えない保証）
@@ -124,5 +124,5 @@ PBI や Task を起票するほどではない **小〜中規模のコード掃�
      - 変更・追加したファイル一覧（特性テストや `docs/spec/` 同期を含む）
      - 実行した検証コマンドとその結果（ベースライン確認およびレビュー修正後の再検証結果）
      - `sddd-code-review` で確認した要点（`Blocker` / `Major` の修正内容、`Minor` の参考共有）
-     - 今回見送った候補や、大規模のため `sddd-refactor-audit` へ回すのがおすすめな候補があれば一言メモ
+     - 今回見送った候補や、大規模のため別 PBI として計画的に対応するのがおすすめな候補があれば一言メモ
      - **コミットメッセージ案**: `sddd-commit-msg` の規約（日本語 Conventional Commit・全行 100 文字以内）に則ったコミットメッセージ案を提示する（Git 書き込み操作は一切実行しない）。
