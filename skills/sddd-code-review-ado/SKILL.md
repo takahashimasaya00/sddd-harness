@@ -5,7 +5,7 @@ description: >-
   Fetches PR metadata, changed files, linked work items (PBI/Bug acceptance criteria and repro steps), and existing PR comment threads to avoid duplicate feedback.
   Confirms upfront whether to generate reviewee comment drafts, classifies findings by review criterion and severity (Blocker/Major/Minor), outputs long reports to Markdown,
   and posts inline PR comments to Azure DevOps only after explicit human approval of selected items (Human-in-the-Loop).
-  Always trigger this skill whenever the user asks to review an Azure DevOps Pull Request, ADO PR, or mentions 'sddd-code-review-ado'.
+  Always trigger this skill whenever the user asks to review an Azure DevOps Pull Request, ADO PR (including Azure DevOps PR shorthand like '!111'), or mentions 'sddd-code-review-ado'.
 ---
 
 # Azure DevOps Pull Request Code Review (`sddd-code-review-ado`)
@@ -44,6 +44,7 @@ Azure DevOps の Pull Request（PR）を対象に、ADO MCP ツール経由で�
 
 1. **対象 PR の特定**:
    - プロンプトから対象の PR ID（および必要に応じてプロジェクト名・リポジトリ名）を特定する。
+   - **ADO の PR 記法（`!` 接頭辞）**: Azure DevOps では Pull Request を `!111` のように `!` 接頭辞で指定する（ワークアイテムの `#123` と区別する）。プロンプトに `!111` のような表記がある場合は、PR ID `111` として解釈する。
    - 未指定の場合は勝手に推測せず、`repo_pull_request`（`action: "list"`, `status: "Active"`）や `repo_pull_request_org` でアクティブな PR 一覧を取得し、「どの PR をレビューしますか？」とユーザーに確認する。
 2. **レビュイー向けコメント案の作成有無（必須確認）**:
    - レビュー結果に加えて、**PR に投稿できる形式のレビュイー向けコメント案も生成するか**を必ず事前に確認する。
@@ -81,7 +82,7 @@ Azure DevOps の Pull Request（PR）を対象に、ADO MCP ツール経由で�
 
 `sddd-code-review` の Step 4 と同一フォーマットで出力する：
 
-1. **全体サマリー（総評）**: 対象 PR（ID・タイトル・ブランチ）、紐づくワークアイテム、参照した `docs/`、発動した条件付き観点、重要度別件数（`Blocker / Major / Minor`）、全体所感（良い点・主な懸念点）。
+1. **全体サマリー（総評）**: 対象 PR（`!{PR_ID}` 形式・タイトル・ブランチ）、紐づくワークアイテム（`#{WI_ID}` 形式）、参照した `docs/`、発動した条件付き観点、重要度別件数（`Blocker / Major / Minor`）、全体所感（良い点・主な懸念点）。
 2. **Pass 1 / Pass 2 の観点別指摘一覧**:
    - コアレビュー基準の各観点ごとにセクションを分けて整理する。
    - 各指摘には必ず **通し番号（`#1`, `#2`, ...）**、重要度（`[Blocker]` / `[Major]` / `[Minor]`）、対象（`ファイルパス:行番号`）、具体的な根拠、改善方針を記載する。
