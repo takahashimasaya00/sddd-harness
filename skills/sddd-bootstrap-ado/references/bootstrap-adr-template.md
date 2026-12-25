@@ -44,6 +44,8 @@
 - **Linter / Formatter**: <例: Biome / ESLint + Prettier>
 - **型チェック**: <例: `tsc --noEmit`>
 - **テスト基盤**: <例: Vitest + Testing Library / Playwright / pytest>
+- **コミット規約・検証**: <例: Conventional Commits 1.0.0（`sddd-commit-msg` 準拠: 日本語記述・全行100文字以内） / `@commitlint/cli` + `@commitlint/config-conventional`（`subject-case` 無効化）>
+- **Git Hooks（コミット時強制）**: <例: Lefthook または Husky + `lint-staged`（`pre-commit`: Lint / Format、`commit-msg`: `commitlint`）>
 - **標準検証コマンド**:
   - Lint / Format: `<例: npm run lint>`
   - 型チェック: `<例: npm run typecheck>`

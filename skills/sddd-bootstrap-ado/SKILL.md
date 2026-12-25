@@ -22,7 +22,7 @@ description: >-
 
 1. **責務分離（設計・準備に集中し、足場実装は `sddd-implement-ado` に委譲）**:
    - 本スキルは `docs/adr/`、`docs/spec/`（初期ベースライン）の生成、および Azure DevOps 上へのセットアップ PBI・子Task・MVP ドラフトの起票に集中する。
-   - パッケージ初期化・Linter/テスト基盤構築・最小疎通コードの実装は、起票したセットアップ PBI と子Task群を通じて `sddd-implement-ado`（または `sddd-implement-step-ado`）に実行させることで、ビルド・テスト検証・独立2パスコードレビュー・JIT同期・Task単位コミット・ADO State `Done` 更新の品質ゲートを通す。
+   - パッケージ初期化・Linter/Formatter・Git Hooks/commitlint・テスト基盤構築・最小疎通コードの実装は、起票したセットアップ PBI と子Task群を通じて `sddd-implement-ado`（または `sddd-implement-step-ado`）に実行させることで、ビルド・テスト検証・独立2パスコードレビュー・JIT同期・Task単位コミット・ADO State `Done` 更新の品質ゲートを通す。
 2. **Phantom Spec（幻の仕様）の防止**:
    - 未実装の API・DBテーブル・画面詳細を確定仕様として `docs/spec/` に書き込まない。
    - `docs/spec/` には「プロダクト概要・合意した基本アーキテクチャ方針・未実装領域のプレースホルダ」のみを初期ベースラインとして配置し、実体仕様は各 Task 実装時の JIT 同期で育てていく。
@@ -104,12 +104,15 @@ description: >-
    - 検討した代替案と「なぜこれを選ぶか」のトレードオフ（`0001-technology-stack.md` に記録）
 2. **品質ゲート & 検証コマンド体系**:
    - 採用する Linter / Formatter / 型チェック / テストフレームワーク（単体・結合・E2E）
+   - **Git コミット時の機械的強制（Git Hooks & `commitlint`）** *(漏れ防止のため必ず確認する)*:
+     - `pre-commit` フック（ステージ済みファイルへの Formatter / Linter 実行）および `commit-msg` フック（`commitlint` 等によるコミットメッセージ検証）の導入有無（デフォルト推奨: 導入する）と、技術スタックに応じたツール選定（例: Lefthook / Husky + `lint-staged` / `pre-commit` 等）
+     - コミット規約は SDDD 標準（`sddd-commit-msg` 準拠: Conventional Commits 1.0.0・日本語記述・全行100文字以内）を前提とし、`@commitlint/config-conventional` 等を使う場合は英単語・固有名詞始まりの日本語件名が誤爆しないよう `subject-case` ルールを緩和/無効化する方針とする
    - `sddd-implement-ado` が Task 完了ごとに実行する標準検証コマンド（例: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`）
 3. **足場（Walking Skeleton）の完了ライン（セットアップ PBI）**:
    - セットアップ PBI をどの粒度の子 Task（`Step 1: ...`, `Step 2: ...`）に分けるか？
    - 例:
      - `Step 1: プロジェクト初期化・ディレクトリ構成・基本設定`
-     - `Step 2: Linter・Formatter・テスト基盤および検証スクリプト整備`
+     - `Step 2: Linter・Formatter・Git Hooks（pre-commit / commit-msg）・commitlint・テスト基盤および検証スクリプト整備`（フック導入に合意した場合は、Lint 違反や規約外コミットがブロックされる疎通確認まで完了条件に含める）
      - `Step 3: 最小骨格（初期画面表示または /health 疎通）とスモークテスト通過`
 
 全フロンティアが解消し、方針が合意されたら Step 3 へ進む。
